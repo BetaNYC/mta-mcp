@@ -978,6 +978,105 @@ test("a normal bounded alert is stated as before", async () => {
   assert.ok(listed.alerts.every((a) => a.betanyc.applies_on_date === true && a.betanyc.open_ended === false));
 });
 
+// ─── Live alert types, and the two counts (#34) ──────────────────────────────
+//
+// Found in a read-only smoke test on 2026-12-13: live alerts carry "Stops Skipped" and "Part
+// Suspended" without the "Planned - " prefix, and MTA also sent "Information Outage". All came
+// back effect "unknown", and `unknown_on_date_count` read 0 while they applied, because that
+// field counts alerts whose DATE is undecided, not alerts of an unrecognized type.
+// The fixture holds three of those alerts as MTA served them on 2026-12-13.
+
+const LIVE_TYPES = fixture("subway-alerts-live-types.json");
+
+/** The live-types fixture, each alert made current (an hour ago to an hour ahead), plus extras. */
+function liveTypesBody(extra = []) {
+  const now = Math.floor(Date.now() / 1000);
+  const entity = structuredClone(LIVE_TYPES.entity).map((e) => {
+    e.alert.active_period = [{ start: now - 3600, end: now + 3600 }];
+    return e;
+  });
+  // "Part Suspended" was in the issue's smoke test but not in the pull the fixture came from, so
+  // it is the fixture's "Planned - Part Suspended" alert with the prefix removed.
+  const partSuspended = structuredClone(ALERTS.entity.find((e) => e.id === "lmm:planned_work:33826"));
+  partSuspended.id = "lmm:alert:test:part-suspended";
+  partSuspended.alert["transit_realtime.mercury_alert"].alert_type = "Part Suspended";
+  partSuspended.alert.active_period = [{ start: now - 3600, end: now + 3600 }];
+  return { header: LIVE_TYPES.header, entity: [...entity, partSuspended, ...extra] };
+}
+
+/** An alert of a type the map has never seen, current now, with or without an end time. */
+function inventedAlert({ openEnded }) {
+  const e = structuredClone(LIVE_TYPES.entity[0]);
+  e.id = "lmm:alert:test:invented";
+  e.alert["transit_realtime.mercury_alert"].alert_type = "Something MTA Invented In 2027";
+  const now = Math.floor(Date.now() / 1000);
+  e.alert.active_period = openEnded ? [{ start: now - 3600 }] : [{ start: now - 3600, end: now + 3600 }];
+  return e;
+}
+
+async function withAlertsBody(body, fn) {
+  const previousTtl = process.env.MTA_MCP_CACHE_TTL_MS;
+  process.env.MTA_MCP_CACHE_TTL_MS = "0";
+  alertsBody = body;
+  try {
+    await fn();
+  } finally {
+    alertsBody = ALERTS;
+    await callTool("get_service_alerts", { date: SAT }); // refill the cache
+    if (previousTtl === undefined) delete process.env.MTA_MCP_CACHE_TTL_MS;
+    else process.env.MTA_MCP_CACHE_TTL_MS = previousTtl;
+  }
+}
+
+test("Stops Skipped, Part Suspended and Information Outage are recognized, with the right effects", async () => {
+  await withAlertsBody(liveTypesBody(), async () => {
+    const r = await call("get_service_alerts", { date: todayIso() });
+    const byType = Object.fromEntries(r.alerts.map((a) => [a.alert_type, a.betanyc]));
+    assert.deepEqual(Object.keys(byType).sort(), ["Expect Delays", "Information Outage", "Part Suspended", "Stops Skipped"]);
+    for (const b of Object.values(byType)) assert.equal(b.alert_type_recognized, true);
+    assert.equal(byType["Stops Skipped"].effect, "reduced");
+    assert.equal(byType["Part Suspended"].effect, "reduced");
+    assert.equal(byType["Expect Delays"].effect, "delay");
+    // Service runs; only real-time arrival data is missing. Listed, not a disruption.
+    assert.equal(byType["Information Outage"].effect, "informational");
+    assert.equal(byType["Information Outage"].counts_as_disruption, false);
+    assert.deepEqual(r.unknown_alert_types, []);
+    assert.equal(r.unrecognized_on_date_count, 0);
+    assert.equal(r.unknown_on_date_count, 0);
+    assert.equal(r.disrupting_alert_count, 3, "all but the Information Outage");
+    for (const t of ["Stops Skipped", "Part Suspended", "Information Outage", "Expect Delays"]) {
+      assert.ok(r.known_alert_types.includes(t), t);
+    }
+    const reduced = await call("get_service_alerts", { date: todayIso(), effect: "reduced" });
+    assert.equal(reduced.alert_count, 2);
+  });
+});
+
+test("unrecognized_on_date_count counts unrecognized alerts that apply on the date; unknown_on_date_count does not", async () => {
+  await withAlertsBody(liveTypesBody([inventedAlert({ openEnded: false })]), async () => {
+    const r = await call("get_service_alerts", { date: todayIso() });
+    const odd = r.alerts.find((a) => a.entity_id === "lmm:alert:test:invented");
+    assert.equal(odd.betanyc.effect, "unknown");
+    assert.equal(odd.betanyc.applies_on_date, true);
+    assert.equal(r.unrecognized_on_date_count, 1);
+    assert.equal(r.unknown_on_date_count, 0, "its date is not in doubt, so the older field stays 0");
+    assert.deepEqual(r.unknown_alert_types, ["Something MTA Invented In 2027"]);
+    assert.equal(r.disrupting_alert_count, 4, "an unrecognized type still counts as a disruption");
+  });
+});
+
+test("an unrecognized live alert with no end, asked about a later date, is in unknown_on_date_count only", async () => {
+  await withAlertsBody(liveTypesBody([inventedAlert({ openEnded: true })]), async () => {
+    const later = daysFromToday(3);
+    const r = await call("get_service_alerts", { date: later });
+    assert.equal(r.alert_count, 1, "only the open-ended alert reaches a later date");
+    assert.equal(r.alerts[0].betanyc.applies_on_date, null);
+    assert.equal(r.unknown_on_date_count, 1);
+    assert.equal(r.unrecognized_on_date_count, 0, "it does not apply on the date as far as we can say");
+    assert.deepEqual(r.unknown_alert_types, ["Something MTA Invented In 2027"]);
+  });
+});
+
 // ─── Output size ─────────────────────────────────────────────────────────────
 
 test("tool output is compact JSON, one line", async () => {

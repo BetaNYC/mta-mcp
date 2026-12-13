@@ -795,7 +795,14 @@ async function getServiceAlerts(args: {
     disrupting_alert_count: shaped.filter(
       (a) => a.betanyc.counts_as_disruption && a.betanyc.applies_on_date === true
     ).length,
+    // Not a count of unrecognized alerts. It counts alerts whose DATE is undecided
+    // (applies_on_date: null), whatever their type. The name is kept for compatibility.
     unknown_on_date_count: shaped.filter((a) => a.betanyc.applies_on_date === null).length,
+    // The count the name above suggests: alerts with an unrecognized alert_type (effect
+    // "unknown") that apply on the date. Alerts whose date is undecided are in the count above.
+    unrecognized_on_date_count: shaped.filter(
+      (a) => !a.betanyc.alert_type_recognized && a.betanyc.applies_on_date === true
+    ).length,
     unknown_alert_types: [
       ...new Set(shaped.filter((a) => !a.betanyc.alert_type_recognized).map((a) => a.alert_type)),
     ],

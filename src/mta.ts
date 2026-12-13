@@ -386,10 +386,14 @@ export type Effect =
 /**
  * Map MTA's Mercury `alert_type` to a rider-meaningful effect.
  *
- * These 11 values are every alert_type observed in the 2026-09-16 pull, with
+ * The first 11 values are every alert_type observed in the 2026-09-16 pull, with
  * their counts. They are NOT a documented enum — MTA publishes a 35-status
  * table but the feed only exercised these — so the map is a snapshot and
  * unknownEffect() below is what makes that safe.
+ *
+ * The last four turned up in live pulls on 2026-12-13 (issue #34): the same
+ * statuses without the "Planned - " prefix, which MTA uses on live alerts
+ * ("lmm:alert:*"), plus two new ones. Each is read from MTA's own alert text.
  *
  * "Planned - Express to Local" is the trap this whole map exists for. Those 16
  * alerts tag stations that GAIN service (a normally-express train stopping
@@ -411,6 +415,18 @@ export const EFFECT_BY_ALERT_TYPE: Readonly<Record<string, Effect>> = {
   "Special Schedule": "changed", // n=2
   Delays: "delay", // n=1
   "Station Notice": "informational", // n=1
+  // Live (unplanned) alerts carry the status without "Planned - ". Same meaning, same effect.
+  // "Stops Skipped": a live N alert, "running express from 59 St to Kings Hwy" (n=1, 2026-12-13).
+  "Stops Skipped": "reduced",
+  // Seen in the issue's 2026-12-13 smoke test; absent from the later pull used to write this map.
+  "Part Suspended": "reduced",
+  // Service runs; what is missing is real-time arrival data: "Downtown [1] trains are stopping at
+  // 116 St-Columbia University ... but real-time arrival information may be unavailable"
+  // (n=1, 2026-12-13). A tracking gap, not a loss of trains, so informational, not a disruption.
+  "Information Outage": "informational",
+  // A warning that service may slow: "Fallen leaves may slow [SIR] service" (n=1, 2026-12-13).
+  // MTA's "Delays" is delay, and this is the same effect said in advance.
+  "Expect Delays": "delay",
 };
 
 /** Effects that make a route "disrupted". `unknown` is here on purpose. */

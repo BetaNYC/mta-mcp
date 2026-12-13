@@ -173,21 +173,27 @@ lists the whole route. See [CONTEXT.md](../CONTEXT.md#the-traps-in-vocabulary-te
 
 | `alert_type` | `effect` | Counts as disruption |
 |---|---|---|
-| `Planned - Stops Skipped` | `reduced` | yes |
-| `Planned - Part Suspended` | `reduced` | yes |
+| `Planned - Stops Skipped`, `Stops Skipped` | `reduced` | yes |
+| `Planned - Part Suspended`, `Part Suspended` | `reduced` | yes |
 | `Planned - Suspended` | `reduced` | yes |
 | `Reduced Service` | `reduced` | yes |
 | `Planned - Reroute` | `changed` | yes |
 | `Boarding Change` | `changed` | yes |
 | `Special Schedule` | `changed` | yes |
-| `Delays` | `delay` | yes |
+| `Delays`, `Expect Delays` | `delay` | yes |
 | `Planned - Express to Local` | `added_at_local_stops` | no |
 | `Extra Service` | `added` | no |
 | `Station Notice` | `informational` | no |
+| `Information Outage` | `informational` | no |
 | anything else | `unknown` | yes |
 
-These are the 11 statuses seen in a full feed pull on 2026-09-16. MTA's own
-table has 35, so more will turn up. An `unknown` status also applies to every
+The first 11 statuses were seen in a full feed pull on 2026-09-16. Live
+(unplanned) alerts carry the same statuses without the `Planned - ` prefix, so
+`Stops Skipped` and `Part Suspended` mean what their planned twins mean. Two
+more turned up in a pull on 2026-12-13 ([#34](https://github.com/BetaNYC/mta-mcp/issues/34)):
+`Information Outage` is "informational" because trains run and only real-time
+arrival information is missing (its text says so), and `Expect Delays` is a
+warning that service may slow. MTA's own table has 35, so more will turn up. An `unknown` status also applies to every
 station on the route, since we can't trust station tags on a status we don't
 understand.
 
@@ -299,7 +305,8 @@ when you can.
 | `filters` | The filters applied |
 | `alert_count` | Alerts that match, on every page |
 | `disrupting_alert_count` | How many of those count as disruptions and apply on the date |
-| `unknown_on_date_count` | How many have `applies_on_date: null`: live alerts with no end time, asked about a later date. They may or may not apply then |
+| `unknown_on_date_count` | How many have `applies_on_date: null`: live alerts with no end time, asked about a later date. They may or may not apply then. This counts alerts whose **date** is undecided, of any type. It does not count unrecognized types: see `unrecognized_on_date_count` |
+| `unrecognized_on_date_count` | How many have an `alert_type` this server doesn't recognize (effect `unknown`) and apply on the date (`applies_on_date: true`). Alerts whose date is undecided are in `unknown_on_date_count` instead |
 | `paging` | This page: `total`, `returned`, `offset`, `limit`, `next_offset`, `showing` |
 | `unknown_alert_types` | Statuses this server didn't recognize |
 | `known_alert_types` | Every status in the effect table, so you can see what `alert_type` accepts |
