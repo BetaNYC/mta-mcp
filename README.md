@@ -11,8 +11,8 @@
 >   conventions, but the status rank it documents in every entity ID showed up
 >   on 1 of 150 subway entities (see
 >   [below](#dont-rely-on-the-status-rank-in-entity-ids)).
-> - The effect classification covers 11 `alert_type` values, the ones we saw in
->   a live pull on 2026-09-16. MTA can send others. An unrecognized value counts
+> - The effect classification covers 15 `alert_type` values, the ones we saw in
+>   live pulls on 2026-09-16 and 2026-12-13. MTA can send others. An unrecognized value counts
 >   as a disruption, so answers err on the side of caution until someone adds
 >   that value to the map.
 > - We have tested it against a handful of real dates and stations.
@@ -553,8 +553,8 @@ as `betanyc.effect: "added_at_local_stops"` with
 
 ### Unknown alert types count as disruptions
 
-The `alert_type` to effect map covers the 11 values we saw in a live pull on
-2026-09-16. MTA's status table lists 35, and the list isn't a documented, fixed
+The `alert_type` to effect map covers the 15 values we saw in live pulls on
+2026-09-16 and 2026-12-13. MTA's status table lists 35, and the list isn't a documented, fixed
 set. Any value the map doesn't recognize gets `betanyc.effect: "unknown"`, counts as a
 disruption, appears in the response's `unknown_alert_types`, and applies to
 every station on the route, since its station tagging can't be trusted either.

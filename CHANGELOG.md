@@ -9,6 +9,26 @@ This package is not published to npm. Version numbers track the local build. See
 
 ## [Unreleased]
 
+### Fixed
+
+- **`get_service_alerts` called three real alert types "unknown" (#34).** `Stops Skipped` and
+  `Part Suspended` (live alerts carry the status without the `Planned - ` prefix) map to
+  `reduced`, as their planned twins do. `Information Outage` maps to `informational`: the trains
+  run and the alert says only that real-time arrival information may be unavailable, so it is
+  listed and is not counted as a disruption. The same pull showed a fourth, `Expect Delays` ("Fallen
+  leaves may slow [SIR] service"), now `delay`. The map has 15 entries. MTA's own fields are
+  unchanged.
+- **`unknown_on_date_count` read 0 while unrecognized alerts applied on the date.** It never
+  counted those: it counts alerts whose date is undecided (`applies_on_date: null`), of any
+  type. The name was misleading, not the arithmetic. It keeps its name and meaning so nothing
+  that reads it breaks, and `docs/tools.md` now says so.
+
+### Added
+
+- `get_service_alerts`: `unrecognized_on_date_count`, the count the old name suggests. Alerts
+  with an unrecognized `alert_type` that apply on the date (`applies_on_date: true`). Alerts whose
+  date is undecided stay in `unknown_on_date_count`, so the two never overlap.
+
 ## [0.5.0] — 2026-11-19
 
 A live alert with no end time is current now, not a forecast for a later date.

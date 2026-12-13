@@ -1,0 +1,401 @@
+{
+  "header": {
+    "gtfs_realtime_version": "2.0",
+    "incrementality": "FULL_DATASET",
+    "timestamp": 1789570389,
+    "transit_realtime.mercury_feed_header": {
+      "mercury_version": "1.0"
+    }
+  },
+  "entity": [
+    {
+      "id": "lmm:alert:280333:29",
+      "alert": {
+        "active_period": [
+          {
+            "start": 1797173934
+          }
+        ],
+        "informed_entity": [
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "N",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:N:29"
+            }
+          }
+        ],
+        "header_text": {
+          "translation": [
+            {
+              "text": "Coney Island-Stillwell Av-bound [N] trains are running express from 59 St to Kings Hwy while we conduct track maintenance near Fort Hamilton Pkwy.",
+              "language": "en"
+            },
+            {
+              "text": "<p><strong>Coney Island-Stillwell Av</strong>-bound [N] trains are running express from <strong>59 St</strong> to <strong>Kings Hwy</strong> while we conduct track maintenance near <strong>Fort Hamilton Pkwy</strong>.</p>",
+              "language": "en-html"
+            }
+          ]
+        },
+        "description_text": {
+          "translation": [
+            {
+              "text": "For service to/from bypassed stations, take an uptown train.",
+              "language": "en"
+            },
+            {
+              "text": "<p>For service to/from bypassed stations, take an uptown train.</p>",
+              "language": "en-html"
+            }
+          ]
+        },
+        "transit_realtime.mercury_alert": {
+          "created_at": 1797173934,
+          "updated_at": 1797173934,
+          "alert_type": "Stops Skipped",
+          "display_before_active": 0
+        }
+      }
+    },
+    {
+      "id": "lmm:planned_work:37099",
+      "alert": {
+        "active_period": [
+          {
+            "start": 1797051660,
+            "end": 1797242400
+          }
+        ],
+        "informed_entity": [
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "1",
+            "stop_id": "117",
+            "direction_id": 1,
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:1:2"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "1",
+            "stop_id": "118",
+            "direction_id": 1,
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:1:2"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "1",
+            "stop_id": "119",
+            "direction_id": 1,
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:1:2"
+            }
+          }
+        ],
+        "header_text": {
+          "translation": [
+            {
+              "text": "Downtown [1] trains are stopping at 116 St-Columbia University, Cathedral Pkwy-110 St, and 103 St, but real-time arrival information may be unavailable",
+              "language": "en"
+            },
+            {
+              "text": "<p>Downtown [1] trains are stopping at <strong>116 St-Columbia University</strong>, <strong>Cathedral Pkwy-110 St</strong>, and <strong>103 St</strong>, but real-time arrival information may be unavailable</p>",
+              "language": "en-html"
+            }
+          ]
+        },
+        "description_text": {
+          "translation": [
+            {
+              "text": "What's happening?\nTechnical issue",
+              "language": "en"
+            },
+            {
+              "text": "<p><strong>What's happening?</strong></p><p>Technical issue</p>",
+              "language": "en-html"
+            }
+          ]
+        },
+        "transit_realtime.mercury_alert": {
+          "created_at": 1797024660,
+          "updated_at": 1797024660,
+          "alert_type": "Information Outage",
+          "human_readable_active_period": {
+            "translation": [
+              {
+                "text": "Dec 12 - 14, Sat 12:01 AM to Mon 5:00 AM",
+                "language": "en"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "lmm:planned_work:34913",
+      "alert": {
+        "active_period": [
+          {
+            "start": 1796637600,
+            "end": 1796655600
+          },
+          {
+            "start": 1796673600,
+            "end": 1796691600
+          },
+          {
+            "start": 1796724000,
+            "end": 1796742000
+          },
+          {
+            "start": 1796760000,
+            "end": 1796778000
+          },
+          {
+            "start": 1796810400,
+            "end": 1796828400
+          },
+          {
+            "start": 1796846400,
+            "end": 1796864400
+          },
+          {
+            "start": 1796896800,
+            "end": 1796914800
+          },
+          {
+            "start": 1796932800,
+            "end": 1796950800
+          },
+          {
+            "start": 1796983200,
+            "end": 1797001200
+          },
+          {
+            "start": 1797019200,
+            "end": 1797037200
+          },
+          {
+            "start": 1797242400,
+            "end": 1797260400
+          },
+          {
+            "start": 1797278400,
+            "end": 1797296400
+          }
+        ],
+        "informed_entity": [
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S31",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S30",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S29",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S28",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S27",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S26",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S25",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S24",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S23",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S22",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S21",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S20",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S19",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S18",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S17",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S16",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S15",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S14",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S13",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S11",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          },
+          {
+            "agency_id": "MTASBWY",
+            "route_id": "SI",
+            "stop_id": "S09",
+            "transit_realtime.mercury_entity_selector": {
+              "sort_order": "MTASBWY:SI:12"
+            }
+          }
+        ],
+        "header_text": {
+          "translation": [
+            {
+              "text": "Fallen leaves may slow [SIR] service",
+              "language": "en"
+            },
+            {
+              "text": "<p>Fallen leaves may slow [SIR] service</p>",
+              "language": "en-html"
+            }
+          ]
+        },
+        "description_text": {
+          "translation": [
+            {
+              "text": "When crushed by train wheels, fallen leaves leave a slippery residue on the rails. To ensure a safe operation, trains may run at a reduced speed or run slower than usual while entering or leaving stations, resulting in a longer ride; please allow additional travel time.",
+              "language": "en"
+            },
+            {
+              "text": "<p>When crushed by train wheels, fallen leaves leave a slippery residue on the rails. To ensure a safe operation, trains may run at a reduced speed or run slower than usual while entering or leaving stations, resulting in a longer ride; please allow additional travel time.</p><p></p>",
+              "language": "en-html"
+            }
+          ]
+        },
+        "transit_realtime.mercury_alert": {
+          "created_at": 1789758967,
+          "updated_at": 1790622087,
+          "alert_type": "Expect Delays",
+          "display_before_active": 3600,
+          "human_readable_active_period": {
+            "translation": [
+              {
+                "text": "Through mid-December",
+                "language": "en"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

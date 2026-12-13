@@ -205,12 +205,26 @@ test("an alert with no active_period is active on every date", () => {
 // ─── Effect classification ───────────────────────────────────────────────────
 
 test("every observed alert_type maps to an effect", () => {
-  assert.equal(Object.keys(EFFECT_BY_ALERT_TYPE).length, 11);
+  assert.equal(Object.keys(EFFECT_BY_ALERT_TYPE).length, 15);
   assert.equal(effectFor("Planned - Part Suspended"), "reduced");
   assert.equal(effectFor("Planned - Express to Local"), "added_at_local_stops");
   assert.equal(effectFor("Extra Service"), "added");
   assert.equal(effectFor("Delays"), "delay");
   assert.equal(effectFor("Station Notice"), "informational");
+});
+
+test("live alert types without the Planned prefix, and the two new ones (#34)", () => {
+  assert.equal(effectFor("Stops Skipped"), effectFor("Planned - Stops Skipped"));
+  assert.equal(effectFor("Stops Skipped"), "reduced");
+  assert.equal(effectFor("Part Suspended"), effectFor("Planned - Part Suspended"));
+  assert.equal(effectFor("Part Suspended"), "reduced");
+  assert.equal(effectFor("Information Outage"), "informational");
+  assert.equal(effectFor("Expect Delays"), "delay");
+  for (const t of ["Stops Skipped", "Part Suspended", "Information Outage", "Expect Delays"]) {
+    assert.equal(isKnownAlertType(t), true, t);
+  }
+  assert.equal(isDisrupting(effectFor("Information Outage")), false);
+  assert.equal(isDisrupting(effectFor("Stops Skipped")), true);
 });
 
 test("added service is not a disruption", () => {
