@@ -522,8 +522,8 @@ also come as a skill, with no MCP server to run. See
       alerts are untested. MTA's docs say all four feeds append a status rank to every alert id,
       and we found one on 1 of 150 subway entities. We don't know if that's a partial rollout or
       a documentation error, so we use a different field.</li>
-  <li>The effect classification covers the 11 <code>alert_type</code> values we saw in a live
-      pull on 2026-09-16. MTA can send others. An unrecognized value counts as a disruption until
+  <li>The effect classification covers the 15 <code>alert_type</code> values we saw in live
+      pulls on 2026-09-16 and 2026-12-13. MTA can send others. An unrecognized value counts as a disruption until
       someone adds it to the map.</li>
   <li>MTA publishes no rate limit or refresh cadence. We cache answers for 60 seconds and wait at
       least a second between requests, which is a cautious guess. The server never polls in the
