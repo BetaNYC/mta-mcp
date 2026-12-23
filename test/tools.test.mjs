@@ -1262,3 +1262,26 @@ test("without a station, outage rows say they carry no inventory block", async (
   const tool = TOOLS.find((t) => t.name === "get_accessibility_outages");
   assert.match(tool.description, /With stop_id or station/);
 });
+
+test("an elevator search with a station the route does not serve says so, and names the right station", async () => {
+  const wrong = await call("get_accessibility_outages", { route_id: "4", stop_id: "116" });
+  assert.equal(wrong.outage_count, 0);
+  assert.match(wrong.route_note, /route 4 does not serve 125 St \(116\)/);
+  assert.match(wrong.route_note, /621/);
+  assert.match(wrong.route_note, /1 outage at 125 St \(116\) is hidden/); // ES102, trainno 1
+  assert.match(wrong.no_match_note, /does not serve/);
+  assert.doesNotMatch(wrong.no_match_note, /No outage row is at this station/);
+  const right = await call("get_accessibility_outages", { route_id: "1", stop_id: "116" });
+  assert.equal(right.route_note, null);
+  assert.equal(right.outage_count, 1);
+  // A diamond or shuttle id the feed writes another way is still on its route.
+  assert.equal((await call("get_accessibility_outages", { route_id: "6X", stop_id: "621" })).route_note, null);
+});
+
+test("check_route_on_date says a past date is incomplete even when it found something, elevators too", async () => {
+  const past = await call("check_route_on_date", { route_id: "1", stop_id: "116", date: "2025-12-23", include_accessibility: true });
+  assert.match(past.past_date_note, /keeps no archive/);
+  assert.match(past.accessibility_outages.past_date_note, /keeps no archive/);
+  const sat = await call("check_route_on_date", { route_id: "6", date: SAT });
+  assert.equal(sat.past_date_note, null);
+});

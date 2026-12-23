@@ -669,10 +669,14 @@ async function checkRouteOnDate(args: {
     date,
     disrupted,
     disrupted_note: offRoute
-      ? offRouteNote(station as Station, args.route_id)
+      ? `disrupted is null: ${offRouteNote(station as Station, args.route_id)}`
       : past
         ? pastDateNote(date, feedDay(feedTimestamp, fetchedAt), "disrupted is null: ")
         : unknownOnDateNote(considered, date, disrupted),
+    // Also when something was found (bench loop 2): a live alert that covered the day is counted,
+    // but the ones that ended since are gone, so the list is never complete for a past date.
+    past_date_note:
+      date < feedDay(feedTimestamp, fetchedAt) ? pastDateNote(date, feedDay(feedTimestamp, fetchedAt)) : null,
     station: station
       ? {
           stop_id: station.stop_id,
@@ -731,7 +735,7 @@ function offRouteNote(station: Station, routeId: string): string {
     onRoute.length > 0
       ? ` Did you mean ${onRoute.map((m) => `${m.stop_name} (${m.stop_id})`).join(" or ")}, served by route ${routeId}? Pass that stop_id.`
       : " Call resolve_station with route_id to find a station on this route.";
-  return `disrupted is null: route ${routeId} does not serve ${station.stop_name} (${station.stop_id}), which is served by ${station.routes.join(", ")}, so there is no answer for that station.${pointer}`;
+  return `route ${routeId} does not serve ${station.stop_name} (${station.stop_id}), which is served by ${station.routes.join(", ")}, so there is no answer for that station.${pointer}`;
 }
 
 /**
@@ -1184,6 +1188,14 @@ async function getAccessibilityOutages(args: {
     ? byDate.filter((row) => rowMatchesRouteTokens(row, routeTokens) !== false)
     : byDate;
 
+  // A station the route does not serve (bench loop 2): the route filter then hides that station's
+  // own outages, so a zero here would read as "no outage". The answer says so and names the station
+  // of the same name on the route. Compared by feed token: a 6X rider's rows are written '6'.
+  const offRoute =
+    station !== null &&
+    routeTokens !== null &&
+    !station.routes.some((r) => eneRouteTokens(r).some((t) => routeTokens.includes(t)));
+
   let allOutages: ShapedOutage[];
   let complex: ShapedOutage[] | null = null;
   let otherStation: ShapedOutage[] | null = null;
@@ -1201,6 +1213,15 @@ async function getAccessibilityOutages(args: {
   } else {
     allOutages = byRoute.map((row) => shapeOutage(row, null, null, false));
   }
+
+  const hiddenByRoute = offRoute ? placeAtStation(byDate, station as Station).outages.length - allOutages.length : 0;
+  const offRouteText = offRoute
+    ? `${offRouteNote(station as Station, (args.route_id as string).trim().toUpperCase())}${
+        hiddenByRoute > 0
+          ? ` ${hiddenByRoute} outage${hiddenByRoute === 1 ? "" : "s"} at ${(station as Station).stop_name} (${(station as Station).stop_id}) ${hiddenByRoute === 1 ? "is" : "are"} hidden by route_id; call again without it to see ${hiddenByRoute === 1 ? "it" : "them"}.`
+          : ""
+      } station_accessibility is for ${(station as Station).stop_id} only.`
+    : null;
 
   // One page of the rows placed at this station or matched by name (issue #14). The other
   // two lists stay whole: they hold outages at nearby stations, a handful at most.
@@ -1242,7 +1263,9 @@ async function getAccessibilityOutages(args: {
     stop_id: args.stop_id ?? null,
     route_id: args.route_id ?? null,
     route_tokens_matched: routeTokens,
-    route_note: routeTokens?.includes("S")
+    route_note: offRouteText !== null
+      ? offRouteText
+      : routeTokens?.includes("S")
       ? "MTA's elevator feed writes every shuttle as 'S' and does not say which one. Rows at another shuttle's stations may be included; check each row's station."
       : null,
     station_accessibility: accessibility,
@@ -1260,7 +1283,7 @@ async function getAccessibilityOutages(args: {
       : upcoming
         ? "Scheduled future outages."
         : "Outages in effect now. MTA's current feed also carries rows flagged isupcomingoutage 'Y'; those are excluded here and are what upcoming:true returns.",
-    no_match_note: noMatchNote(
+    no_match_note: offRouteText !== null && allOutages.length === 0 ? offRouteText : noMatchNote(
       query,
       args.route_id ?? null,
       allOutages.length,
@@ -1328,6 +1351,7 @@ async function accessibilityOnDate(station: Station, date: string) {
     feed_url: ENE_CURRENT_URL,
     fetched_at: new Date(fetchedAt).toISOString(),
     outage_count: placed.outages.length,
+    past_date_note: date < todayIso(new Date(fetchedAt)) ? pastDateNote(date, todayIso(new Date(fetchedAt))) : null,
     outages: placed.outages.map((o) => compactOutage(o, caveatFor(o))),
     complex_outages: inComplex ? placed.complex.map((o) => compactOutage(o, caveatFor(o))) : null,
     other_station_outage_count: placed.other.length,

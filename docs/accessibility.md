@@ -160,7 +160,7 @@ an empty list.
 | `stop_id` | The `stop_id` you passed, or `null` |
 | `route_id` | The `route_id` you passed, or `null` |
 | `route_tokens_matched` | The `trainno` values that counted as your route, like `["6X", "6"]`. `null` with no `route_id` |
-| `route_note` | A warning when your route matched `S`, since the feed doesn't say which shuttle. Otherwise `null` |
+| `route_note` | A warning when your route matched `S`, since the feed doesn't say which shuttle. Also when the route does not serve your `stop_id`: it names the station of the same name on the route, and says how many outages the route filter hid. Otherwise `null` |
 | `station_accessibility` | With `stop_id`, the station's ADA status. See [Station accessibility](#station-accessibility). `null` without one |
 | `matched_by` | How rows were matched: by equipment ID first with a `stop_id`, or by name with `station`. `null` if you didn't filter by station |
 | `outage_count` | Outages that match, on every page. `outages` holds one page of them: 50 by default, at most 200 (`limit`, `offset`) |

@@ -20,8 +20,8 @@ ever disagree, the code is right and this page needs fixing.
   known ids, so a typo can't read as "no alerts". `"SIR"` points to `"SI"`.
 - **The feeds keep no history.** MTA's feeds list only what is live now. For
   a date before the feed's own day, `check_route_on_date` gives
-  `disrupted: null` rather than `false`, and `get_service_alerts` and
-  `get_accessibility_outages` add a `past_date_note`.
+  `disrupted: null` rather than `false`. All three date tools add a
+  `past_date_note`, even when they found something: what ended is gone.
 - **Answers are compact JSON,** one line with no indentation, to save tokens.
   In a sample of four answers from the fixtures, that cut 13 to 34 percent of
   the characters.

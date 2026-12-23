@@ -29,6 +29,12 @@ This package is not published to npm. Version numbers track the local build. See
     `disrupted` is now `null`, and `disrupted_note` names a same-named station on the route
     (A15 `125 St` and the 6 point to 621). An alert on the route that names the station still
     counts: the 5 at 68 St (628) runs local there in MTA's own tagging.
+- **`get_accessibility_outages` with a station the route does not serve said "no outage row is at
+  this station" (bench loop 2).** The route filter hid that station's own outages. `route_note` and
+  `no_match_note` now say the route does not serve it, name the station of the same name on the
+  route, and count the outages hidden.
+- **`check_route_on_date` gave a past date's alerts, or its elevator list, with no warning that they
+  are incomplete (bench loop 2).** It now carries `past_date_note`, also in `accessibility_outages`.
 - **`resolve_station` said "more than one station matches equally well" when none matched.** The
   note now says no station matched, or, with `route_id`, that the name is on other routes only.
 - **`get_accessibility_outages` promised inventory data it did not send.** The description said
