@@ -7,6 +7,15 @@ This page lists the changes to mta-mcp that a reader would notice: new tools, ne
 
 mta-mcp is not published to npm. You run it from your own copy of the repository, so a change reaches you when you update that copy and rebuild it. To report a bug in this server or ask for a new feature, [open an issue on GitHub](https://github.com/BetaNYC/mta-mcp/issues).
 
+## 2026-12-23: The route check no longer gives an all-clear it cannot back up
+
+- **Tags:** MCP, Correction
+- **What changed:** In four cases the route check said a train was not disrupted when the server had no way to know. A date that does not exist, such as February 30, was read as a day in March. A route that does not exist, such as "T" or "SIR", found no alerts and so looked clear; it is now refused, and "SIR" points you to "SI", the Staten Island Railway's id. A date in the past found only the alerts still posted today, because MTA's feed keeps no history; now the answer says it cannot tell. A station the route does not stop at, such as the A train's 125 St asked about for the 6, was answered for the route; now the answer says the 6 does not stop there and names the 6's own 125 St. The elevator tool also said a station had no outage when you named a route that does not stop there; it now says so and counts the outages it left out. An outage MTA sent with no route was counted on every line; it is now placed by MTA's own equipment list. The station search said "more than one station matches" when none did.
+- **If you used the old numbers:** If you were told a route was not disrupted on a past date, on a date that does not exist, on a route id you typed by hand, or at a station that route does not serve, ask again. Answers for real routes, real stations on them, and today or later are unchanged.
+- **Who it affects:** Anyone who asked about a past date, typed a route id or station by hand, or asked about elevators by route.
+- **MCP version:** [mta-mcp 0.6.0](CHANGELOG.md#060--2026-12-23)
+- **More detail:** [Rules that apply to every tool](docs/tools.md#rules-that-apply-to-every-tool)
+
 ## 2026-11-19: A live delay is no longer counted on a later date
 
 - **Tags:** MCP, Correction

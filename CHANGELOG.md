@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This package is not published to npm. Version numbers track the local build. See [docs/terms-compliance.md](docs/terms-compliance.md).
 
-## [Unreleased]
+## [0.6.0] — 2026-12-23
 
 ### Fixed
 
