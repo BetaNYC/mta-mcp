@@ -5,6 +5,8 @@ import { INSTRUCTIONS, TOOLS, callTool } from "../dist/tools.js";
 import {
   ENE_CURRENT_URL,
   ENE_UPCOMING_URL,
+  equipmentByCode,
+  stationById,
   STATIONS_DATA_SOURCE,
   SUBWAY_ALERTS_URL,
   todayIso,
@@ -1284,4 +1286,29 @@ test("check_route_on_date says a past date is incomplete even when it found some
   assert.match(past.accessibility_outages.past_date_note, /keeps no archive/);
   const sat = await call("check_route_on_date", { route_id: "6", date: SAT });
   assert.equal(sat.past_date_note, null);
+});
+
+test("an outage with a blank trainno counts only on its own station's routes", async () => {
+  // New Dorp's EL787 (S22, SI) came with trainno "" on 2026-12-23 and was counted on the 4 and the 7.
+  const mutated = structuredClone(ENE_CURRENT);
+  const row = mutated.find((r) => r.isupcomingoutage === "N" && equipmentByCode(r.equipment)?.stop_ids.length === 1);
+  const stop = stationById(equipmentByCode(row.equipment).stop_ids[0]);
+  row.trainno = "";
+  const off = ["SI", "G", "L"].find((r) => !stop.routes.includes(r));
+  const previousTtl = process.env.MTA_MCP_CACHE_TTL_MS;
+  process.env.MTA_MCP_CACHE_TTL_MS = "0";
+  eneCurrentBody = mutated;
+  try {
+    const has = async (route_id) =>
+      (await call("get_accessibility_outages", { route_id, limit: 200 })).outages.some((o) => o.equipment === row.equipment);
+    assert.equal(await has(off), false);
+    assert.equal(await has(stop.routes[0]), true);
+    row.equipment = "EL-NOT-IN-INVENTORY"; // not placed anywhere: still cannot be ruled out
+    assert.equal(await has(off), true);
+  } finally {
+    eneCurrentBody = ENE_CURRENT;
+    await callTool("get_accessibility_outages", {});
+    if (previousTtl === undefined) delete process.env.MTA_MCP_CACHE_TTL_MS;
+    else process.env.MTA_MCP_CACHE_TTL_MS = previousTtl;
+  }
 });

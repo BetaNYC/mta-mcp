@@ -1132,6 +1132,17 @@ function adaData() {
   };
 }
 
+/**
+ * For a row with no trainno: is its equipment at a station on the route, by MTA's inventory?
+ * null when the inventory does not place it, so it still cannot be ruled out. New Dorp's EL787 (SI)
+ * came with a blank trainno and was counted on every route (bench loop 3, 2026-12-23).
+ */
+function inventoryOnRoute(row: EneOutage, wanted: string[]): boolean | null {
+  const stops = (equipmentByCode(row.equipment)?.stop_ids ?? []).map((id) => stationById(id)).filter((s) => s !== null);
+  if (stops.length === 0) return null;
+  return stops.some((s) => s.routes.some((r) => eneRouteTokens(r).some((t) => wanted.includes(t))));
+}
+
 async function getAccessibilityOutages(args: {
   station?: string;
   stop_id?: string;
@@ -1185,7 +1196,7 @@ async function getAccessibilityOutages(args: {
   // Route. A row with no trainno cannot be ruled out, so it stays.
   const routeTokens = args.route_id !== undefined ? eneRouteTokens(args.route_id) : null;
   const byRoute = routeTokens
-    ? byDate.filter((row) => rowMatchesRouteTokens(row, routeTokens) !== false)
+    ? byDate.filter((row) => (rowMatchesRouteTokens(row, routeTokens) ?? inventoryOnRoute(row, routeTokens)) !== false)
     : byDate;
 
   // A station the route does not serve (bench loop 2): the route filter then hides that station's

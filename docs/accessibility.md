@@ -396,6 +396,9 @@ For the full detail, including `date_caveats` and rows set aside, call
 
 ## Routes
 
+A row with a blank `trainno` is placed by its equipment's station in MTA's inventory,
+and kept only if that can't be done or the route stops there.
+
 `route_id` keeps rows whose `trainno` includes the route, as a whole value
 between slashes, commas, or spaces, so `L` doesn't match `LIRR`. The feed never uses GTFS's
 express or shuttle ids, so we map them:

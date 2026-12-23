@@ -33,6 +33,9 @@ This package is not published to npm. Version numbers track the local build. See
   this station" (bench loop 2).** The route filter hid that station's own outages. `route_note` and
   `no_match_note` now say the route does not serve it, name the station of the same name on the
   route, and count the outages hidden.
+- **An outage with a blank `trainno` counted on every route (bench loop 3).** New Dorp's EL787
+  (Staten Island) showed up for the 4 and the 7. Such a row is now placed by MTA's equipment
+  inventory, and kept only when its station is on the route or the inventory does not have it.
 - **`check_route_on_date` gave a past date's alerts, or its elevator list, with no warning that they
   are incomplete (bench loop 2).** It now carries `past_date_note`, also in `accessibility_outages`.
 - **`resolve_station` said "more than one station matches equally well" when none matched.** The
