@@ -169,6 +169,7 @@ an empty list.
 | `feed_note` | Which kind of outage this answer covers |
 | `no_match_note` | When a station or route search returns nothing, why that isn't proof of no outage and what to try next. `null` otherwise |
 | `rows_without_station` | With a station search, how many returned rows had no `station` name and were kept because they can't be ruled out. `null` without one |
+| `past_date_note` | For a date before today, a sentence saying outages that ended are no longer in the feed, so the answer cannot show that day. `null` otherwise |
 | `date_caveats` | For a date query, the returned rows whose dates couldn't be trusted, with the reason. See [Dates](#dates). `null` with no `date` |
 | `outages` | MTA's rows, unchanged, each followed by whichever of our three fields below apply. Rows placed by equipment ID come first, then name matches, best first. The example above shows one of the two |
 | `complex_outages` | With `stop_id`, outages at other stations in the same station complex, placed there by equipment ID. `null` if the station isn't in a complex or you didn't pass `stop_id` |

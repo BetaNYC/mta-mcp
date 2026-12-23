@@ -11,6 +11,31 @@ This package is not published to npm. Version numbers track the local build. See
 
 ### Fixed
 
+- **"Not disrupted" when the server could not know (bench loop 1).** Four ways an answer read
+  as an all-clear without grounds:
+  - A day that does not exist (`2026-02-30`, `2027-02-29`) rolled over to another day in
+    `check_route_on_date`, `get_service_alerts` and `get_accessibility_outages`. Every date is
+    now checked against the calendar, as `whats_changed` already did, and refused.
+  - A `route_id` no station is served by (`T`, `SIR`, `ZZZ`) matched no alert and read as
+    `disrupted: false` or 0 alerts. It is now an error in all four tools that take `route_id`,
+    listing the known ids. `SIR` points to `SI`, a bare `S` (alerts) to `GS`, `FS` and `H`, and a
+    lower-case id to its upper-case form. The elevator tool still accepts `S` and any case, as
+    before.
+  - A date before the feed's own day gave `disrupted: false`, though the live feed lists only
+    alerts still live. `check_route_on_date` now gives `disrupted: null` with a
+    `disrupted_note`; `get_service_alerts` and `get_accessibility_outages` add a
+    `past_date_note`. An alert still in the feed that applied that day is still counted.
+  - `check_route_on_date` with a station the route does not serve gave an answer for the route.
+    `disrupted` is now `null`, and `disrupted_note` names a same-named station on the route
+    (A15 `125 St` and the 6 point to 621). An alert on the route that names the station still
+    counts: the 5 at 68 St (628) runs local there in MTA's own tagging.
+- **`resolve_station` said "more than one station matches equally well" when none matched.** The
+  note now says no station matched, or, with `route_id`, that the name is on other routes only.
+- **`get_accessibility_outages` promised inventory data it did not send.** The description said
+  every answer carries MTA's alternate route for each elevator; rows carry the `inventory` block
+  only with `station` or `stop_id`, as the docs said. The description and `inventory_data.note`
+  now say so.
+
 - **`get_service_alerts` called three real alert types "unknown" (#34).** `Stops Skipped` and
   `Part Suspended` (live alerts carry the status without the `Planned - ` prefix) map to
   `reduced`, as their planned twins do. `Information Outage` maps to `informational`: the trains
