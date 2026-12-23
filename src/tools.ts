@@ -41,6 +41,7 @@ import {
   resolveStationMatches,
   resolveStationStrict,
   assertRouteFilterAvailable,
+  assertKnownRoute,
   rowMatchesRouteTokens,
   scoreEneStation,
   stationAccessibility,
@@ -168,7 +169,7 @@ export const TOOLS = annotateTools([
     name: "check_route_on_date",
     title: "Is a subway route disrupted on a date?",
     description:
-      "Is a subway route disrupted on a given date, optionally at one station? Dates are interpreted in America/New_York. Answers from MTA's service-alert feed. A station that only GAINS service (an express train running local) is reported as affected but NOT disrupted. Station-level absence is not absence of impact — read station_level_detail before treating disrupted:false as a guarantee. The station carries MTA's ADA status; elevator outages are included only with include_accessibility:true. Each alert's `betanyc` object also says whether it bears on the station, and disrupted is BetaNYC's answer from those readings, not MTA's. disrupted is null when the only disruption found is a live alert with no end time and the date is after today: it is current now, not a forecast; read disrupted_note.",
+      "Is a subway route disrupted on a given date, optionally at one station? Dates are interpreted in America/New_York. Answers from MTA's service-alert feed. A station that only GAINS service (an express train running local) is reported as affected but NOT disrupted. Station-level absence is not absence of impact — read station_level_detail before treating disrupted:false as a guarantee. The station carries MTA's ADA status; elevator outages are included only with include_accessibility:true. Each alert's `betanyc` object also says whether it bears on the station, and disrupted is BetaNYC's answer from those readings, not MTA's. disrupted is null (neither yes nor no; read disrupted_note) when the only disruption is a live alert with no end time and the date is later; when the date is before the feed's day (no history kept); or when the route does not serve the station. Unknown route_ids ('T', 'SIR') and days that do not exist are errors.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -200,7 +201,7 @@ export const TOOLS = annotateTools([
     name: "get_service_alerts",
     title: "Subway service alerts",
     description:
-      "List MTA subway service alerts active on a date, with optional filters. Defaults to today in America/New_York. Use this for open-ended questions like what is happening on a line this weekend. disrupting_alert_count counts the alerts BetaNYC reads as disruptions.",
+      "List MTA subway service alerts active on a date, with optional filters. Defaults to today in America/New_York. Use this for open-ended questions like what is happening on a line this weekend. disrupting_alert_count counts the alerts BetaNYC reads as disruptions. For a past date, past_date_note says the counts cover only alerts still live.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -253,7 +254,7 @@ export const TOOLS = annotateTools([
     name: "get_accessibility_outages",
     title: "Elevator and escalator outages",
     description:
-      "Elevator and escalator outages in the subway: in effect now, scheduled, or overlapping one date, with MTA's alternate route for each elevator. With stop_id, rows are placed by equipment ID using MTA's equipment inventory, with name matching as a fallback. Each row's `betanyc` object says how it was placed (matched_by, match_note) and adds the inventory's details for that equipment. Zero matches is not proof of no outage, and no outage is not proof a station is usable; read no_match_note and station_accessibility.",
+      "Elevator and escalator outages in the subway: in effect now, scheduled, or overlapping one date. With stop_id or station, each row's `betanyc` object adds MTA's inventory details, including the elevator's alternate route; without either, rows carry MTA's fields only. With stop_id, rows are placed by equipment ID, with name matching as a fallback (matched_by, match_note). Zero matches is not proof of no outage, and no outage is not proof a station is usable; read no_match_note and station_accessibility.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -543,6 +544,7 @@ async function checkRouteOnDate(args: {
   include_accessibility?: boolean;
 }) {
   const date = assertIsoDate(args.date);
+  assertKnownRoute(args.route_id);
   if (args.include_accessibility && !args.stop_id && !args.station) {
     // Rejected rather than ignored: the outages are per station, and a
     // route-wide list would be a different, much larger answer.
@@ -629,11 +631,22 @@ async function checkRouteOnDate(args: {
   // true when a disrupting alert is known to apply on the date. null when the only disrupting
   // alerts are live ones with no end time and the date is later: neither yes nor no.
   const disrupting = considered.filter((a) => a.betanyc.counts_as_disruption);
-  const disrupted: boolean | null = disrupting.some((a) => a.betanyc.applies_on_date === true)
+  const found: boolean | null = disrupting.some((a) => a.betanyc.applies_on_date === true)
     ? true
     : disrupting.length > 0
       ? null
       : false;
+  // Two more cases where the answer is neither yes nor no. A station the route does not serve:
+  // the question has no answer there. A date before the feed was published: the feed holds only
+  // alerts still live, so an ended alert is gone and "none found" proves nothing.
+  // MTA's own tagging wins over the static list: an express running local stops where the
+  // static GTFS says it does not (the 5 at 68 St, 628).
+  const offRoute =
+    station !== null &&
+    !station.routes.includes(args.route_id) &&
+    !shaped.some((a) => a.betanyc.affects_this_station);
+  const past = found === false && date < feedDay(feedTimestamp, fetchedAt);
+  const disrupted: boolean | null = offRoute || past ? null : found;
   const stationLevelDetail = shaped.length > 0 && shaped.every((a) => a.betanyc.station_level_detail);
 
   const unknownAlertTypes = [
@@ -655,7 +668,15 @@ async function checkRouteOnDate(args: {
     route_id: args.route_id,
     date,
     disrupted,
-    disrupted_note: unknownOnDateNote(considered, date, disrupted),
+    disrupted_note: offRoute
+      ? `disrupted is null: ${offRouteNote(station as Station, args.route_id)}`
+      : past
+        ? pastDateNote(date, feedDay(feedTimestamp, fetchedAt), "disrupted is null: ")
+        : unknownOnDateNote(considered, date, disrupted),
+    // Also when something was found (bench loop 2): a live alert that covered the day is counted,
+    // but the ones that ended since are gone, so the list is never complete for a past date.
+    past_date_note:
+      date < feedDay(feedTimestamp, fetchedAt) ? pastDateNote(date, feedDay(feedTimestamp, fetchedAt)) : null,
     station: station
       ? {
           stop_id: station.stop_id,
@@ -695,6 +716,26 @@ async function checkRouteOnDate(args: {
       snapshotsUsed
     ),
   };
+}
+
+/** The day, in New York, the alert feed was published (its header timestamp), else fetched. */
+function feedDay(feedTimestamp: number | undefined, fetchedAt: number): string {
+  return todayIso(new Date(feedTimestamp !== undefined ? feedTimestamp * 1000 : fetchedAt));
+}
+
+/** Why an answer for a date before the feed's own day cannot rule anything out. */
+function pastDateNote(date: string, asOfDay: string, lead = ""): string {
+  return `${lead}${date} is before ${asOfDay}, the date of this live feed. MTA's feed lists only alerts that are live now; one that ended before then has been removed, and this server keeps no archive, so it cannot show what happened on ${date}. Absence of an alert here is not evidence of normal service that day.`;
+}
+
+/** A station the route does not stop at: say so, and name same-named stations on the route. */
+function offRouteNote(station: Station, routeId: string): string {
+  const onRoute = resolveStationMatches(station.stop_name, { routeId }).filter((m) => m.score === 100);
+  const pointer =
+    onRoute.length > 0
+      ? ` Did you mean ${onRoute.map((m) => `${m.stop_name} (${m.stop_id})`).join(" or ")}, served by route ${routeId}? Pass that stop_id.`
+      : " Call resolve_station with route_id to find a station on this route.";
+  return `route ${routeId} does not serve ${station.stop_name} (${station.stop_id}), which is served by ${station.routes.join(", ")}, so there is no answer for that station.${pointer}`;
 }
 
 /**
@@ -767,7 +808,9 @@ async function getServiceAlerts(args: {
   offset?: number;
 }) {
   const date = args.date ? assertIsoDate(args.date) : todayIso();
+  if (args.route_id !== undefined) assertKnownRoute(args.route_id);
   const { entities, fetchedAt, feedTimestamp } = await loadAlerts();
+  const asOfDay = feedDay(feedTimestamp, fetchedAt);
 
   const shaped = entities.flatMap((entity) => {
     const alert = entity.alert ?? {};
@@ -790,6 +833,8 @@ async function getServiceAlerts(args: {
       effect: args.effect ?? null,
     },
     alert_count: shaped.length,
+    // Set when the date is before the feed's own day: the counts then cover only alerts still live.
+    past_date_note: date < asOfDay ? pastDateNote(date, asOfDay) : null,
     // Only alerts known to apply on the date. Live alerts with no end time, asked about a later
     // date, are counted apart: they may or may not apply then.
     disrupting_alert_count: shaped.filter(
@@ -816,7 +861,10 @@ async function getServiceAlerts(args: {
 }
 
 function resolveStation(args: { query: string; route_id?: string; limit?: number; offset?: number }) {
-  if (args.route_id !== undefined) assertRouteFilterAvailable();
+  if (args.route_id !== undefined) {
+    assertRouteFilterAvailable();
+    assertKnownRoute(args.route_id);
+  }
   const matches = resolveStationMatches(args.query, { routeId: args.route_id });
   const unambiguous =
     matches.length === 1 || (matches.length > 1 && matches[0].score > matches[1].score);
@@ -833,7 +881,9 @@ function resolveStation(args: { query: string; route_id?: string; limit?: number
     ),
     note: unambiguous
       ? null
-      : "More than one station matches equally well. Pass route_id to narrow, or pick a stop_id from the candidates.",
+      : matches.length === 0
+        ? noStationNote(args.query, args.route_id)
+        : "More than one station matches equally well. Pass route_id to narrow, or pick a stop_id from the candidates.",
     station_data: {
       generated_at: STATIONS.generated_at,
       source_url: STATIONS.source_url,
@@ -848,6 +898,14 @@ function resolveStation(args: { query: string; route_id?: string; limit?: number
     data_provenance: dataProvenance([], ["stations", "station_ada"]),
     disclaimer: DISCLAIMER,
   };
+}
+
+/** resolve_station found nothing: say whether the name exists at all, or only off the route. */
+function noStationNote(query: string, routeId: string | undefined): string {
+  const anywhere = routeId !== undefined ? resolveStationMatches(query).length : 0;
+  return anywhere > 0
+    ? `No station on route ${routeId} matches '${query}'. ${anywhere} station${anywhere === 1 ? "" : "s"} match the name, none of them on route ${routeId}; call again without route_id to see ${anywhere === 1 ? "it" : "them"}.`
+    : `No station matches '${query}'. Check the spelling, or try fewer words, such as one street or place name.`;
 }
 
 // ─── Elevators and escalators: placing outage rows at a station ─────────────
@@ -1055,11 +1113,14 @@ function filterByDate(
   return { kept, caveatOf };
 }
 
-function inventoryData() {
+function inventoryData(placed = true) {
   return {
     data_pulled_at: EQUIPMENT.source.data_pulled_at,
     source_url: EQUIPMENT.source.page_url,
-    note: "Each row's inventory block comes from MTA's elevator and escalator inventory on data.ny.gov, bundled as a snapshot. alternative_route is MTA's own text, kept by hand, and it can lag or describe a different situation than today's. Quote it as MTA's and confirm at mta.info.",
+    note: (placed
+      ? ""
+      : "Rows in this answer carry no inventory block and no alternative_route: those are added only when you pass stop_id or station. ") +
+      "Each row's inventory block comes from MTA's elevator and escalator inventory on data.ny.gov, bundled as a snapshot. alternative_route is MTA's own text, kept by hand, and it can lag or describe a different situation than today's. Quote it as MTA's and confirm at mta.info.",
   };
 }
 
@@ -1069,6 +1130,17 @@ function adaData() {
     source_url: STATION_ADA.source.page_url,
     note: "MTA's station-level ADA status, bundled as a snapshot. It says whether a station has an accessible path, not whether that path works today. An elevator outage can make an accessible station unusable, and no listed outage is not proof it is usable.",
   };
+}
+
+/**
+ * For a row with no trainno: is its equipment at a station on the route, by MTA's inventory?
+ * null when the inventory does not place it, so it still cannot be ruled out. New Dorp's EL787 (SI)
+ * came with a blank trainno and was counted on every route (bench loop 3, 2026-12-23).
+ */
+function inventoryOnRoute(row: EneOutage, wanted: string[]): boolean | null {
+  const stops = (equipmentByCode(row.equipment)?.stop_ids ?? []).map((id) => stationById(id)).filter((s) => s !== null);
+  if (stops.length === 0) return null;
+  return stops.some((s) => s.routes.some((r) => eneRouteTokens(r).some((t) => wanted.includes(t))));
 }
 
 async function getAccessibilityOutages(args: {
@@ -1089,6 +1161,8 @@ async function getAccessibilityOutages(args: {
     );
   }
   const date = args.date !== undefined ? assertIsoDate(args.date) : null;
+  // The elevator feed's trainno is matched without regard to case, and writes shuttles as 'S'.
+  if (args.route_id !== undefined) assertKnownRoute(args.route_id.trim().toUpperCase(), ["S"]);
   const upcoming = date ? null : args.upcoming ?? false;
 
   let query = args.station ?? null;
@@ -1122,8 +1196,16 @@ async function getAccessibilityOutages(args: {
   // Route. A row with no trainno cannot be ruled out, so it stays.
   const routeTokens = args.route_id !== undefined ? eneRouteTokens(args.route_id) : null;
   const byRoute = routeTokens
-    ? byDate.filter((row) => rowMatchesRouteTokens(row, routeTokens) !== false)
+    ? byDate.filter((row) => (rowMatchesRouteTokens(row, routeTokens) ?? inventoryOnRoute(row, routeTokens)) !== false)
     : byDate;
+
+  // A station the route does not serve (bench loop 2): the route filter then hides that station's
+  // own outages, so a zero here would read as "no outage". The answer says so and names the station
+  // of the same name on the route. Compared by feed token: a 6X rider's rows are written '6'.
+  const offRoute =
+    station !== null &&
+    routeTokens !== null &&
+    !station.routes.some((r) => eneRouteTokens(r).some((t) => routeTokens.includes(t)));
 
   let allOutages: ShapedOutage[];
   let complex: ShapedOutage[] | null = null;
@@ -1142,6 +1224,15 @@ async function getAccessibilityOutages(args: {
   } else {
     allOutages = byRoute.map((row) => shapeOutage(row, null, null, false));
   }
+
+  const hiddenByRoute = offRoute ? placeAtStation(byDate, station as Station).outages.length - allOutages.length : 0;
+  const offRouteText = offRoute
+    ? `${offRouteNote(station as Station, (args.route_id as string).trim().toUpperCase())}${
+        hiddenByRoute > 0
+          ? ` ${hiddenByRoute} outage${hiddenByRoute === 1 ? "" : "s"} at ${(station as Station).stop_name} (${(station as Station).stop_id}) ${hiddenByRoute === 1 ? "is" : "are"} hidden by route_id; call again without it to see ${hiddenByRoute === 1 ? "it" : "them"}.`
+          : ""
+      } station_accessibility is for ${(station as Station).stop_id} only.`
+    : null;
 
   // One page of the rows placed at this station or matched by name (issue #14). The other
   // two lists stay whole: they hold outages at nearby stations, a handful at most.
@@ -1183,7 +1274,9 @@ async function getAccessibilityOutages(args: {
     stop_id: args.stop_id ?? null,
     route_id: args.route_id ?? null,
     route_tokens_matched: routeTokens,
-    route_note: routeTokens?.includes("S")
+    route_note: offRouteText !== null
+      ? offRouteText
+      : routeTokens?.includes("S")
       ? "MTA's elevator feed writes every shuttle as 'S' and does not say which one. Rows at another shuttle's stations may be included; check each row's station."
       : null,
     station_accessibility: accessibility,
@@ -1201,7 +1294,7 @@ async function getAccessibilityOutages(args: {
       : upcoming
         ? "Scheduled future outages."
         : "Outages in effect now. MTA's current feed also carries rows flagged isupcomingoutage 'Y'; those are excluded here and are what upcoming:true returns.",
-    no_match_note: noMatchNote(
+    no_match_note: offRouteText !== null && allOutages.length === 0 ? offRouteText : noMatchNote(
       query,
       args.route_id ?? null,
       allOutages.length,
@@ -1211,11 +1304,13 @@ async function getAccessibilityOutages(args: {
       date !== null,
       station
     ),
+    // The elevator feed lists outages in effect or scheduled now; one that ended is gone.
+    past_date_note: date && date < todayIso(new Date(fetchedAt)) ? pastDateNote(date, todayIso(new Date(fetchedAt))) : null,
     date_caveats: dateCaveats,
     outages,
     complex_outages: complex,
     other_station_outages: otherStation,
-    inventory_data: inventoryData(),
+    inventory_data: inventoryData(query !== null),
     ada_data: station ? adaData() : null,
     ...snapshotFooter(snapshotsUsed),
     ...provenance(fetchedAt, undefined, ENE_DATA_SOURCE),
@@ -1267,6 +1362,7 @@ async function accessibilityOnDate(station: Station, date: string) {
     feed_url: ENE_CURRENT_URL,
     fetched_at: new Date(fetchedAt).toISOString(),
     outage_count: placed.outages.length,
+    past_date_note: date < todayIso(new Date(fetchedAt)) ? pastDateNote(date, todayIso(new Date(fetchedAt))) : null,
     outages: placed.outages.map((o) => compactOutage(o, caveatFor(o))),
     complex_outages: inComplex ? placed.complex.map((o) => compactOutage(o, caveatFor(o))) : null,
     other_station_outage_count: placed.other.length,

@@ -120,7 +120,10 @@ reading of it: the classified `effect` and whether it counts as a disruption.
 `disrupted` is BetaNYC's answer from those, not MTA's. A live alert with no
 end time is current now, not a forecast: asked about a later date, it is listed
 but not counted, and if it is the only disruption, `disrupted` is `null` and
-`disrupted_note` says why. The station carries MTA's ADA status. Elevator
+`disrupted_note` says why. `disrupted` is also `null` for a date before the
+feed's own day (the live feed keeps no history) and for a station the route
+does not serve. An unknown `route_id` (`"T"`, `"SIR"`) or a day that does not
+exist (`2026-02-30`) is an error. The station carries MTA's ADA status. Elevator
 outages are included only when you ask, to keep the default answer small.
 
 ```json
@@ -252,7 +255,9 @@ Elevator and escalator outages.
 Returns MTA's outage rows as they are, each with a separate `betanyc` object
 holding what BetaNYC adds: `matched_by` (how it was tied to the station),
 `match_note`, and `inventory`, which holds MTA's `alternative_route` for the
-elevator from MTA's inventory. With `stop_id`, the answer also has the
+elevator from MTA's inventory. `inventory` comes only with `station` or
+`stop_id`; without either, rows carry MTA's fields alone and `inventory_data`
+says so. With `stop_id`, the answer also has the
 station's ADA status and a `complex_outages` list for other stations in the
 same complex. MTA's fields that matter most:
 

@@ -13,7 +13,15 @@ ever disagree, the code is right and this page needs fixing.
 - **Unknown parameters are rejected.** A misspelled parameter returns an error
   naming it and listing the accepted ones. It is never silently ignored.
 - **Dates are `YYYY-MM-DD`** and read as a full day in New York time
-  (midnight to midnight, America/New_York). Only the format is checked.
+  (midnight to midnight, America/New_York). A day that does not exist, such
+  as `2026-02-30`, is an error.
+- **A `route_id` must be one the bundled station list knows.** A route no
+  station is served by (`"T"`, `"SIR"`, `"ZZZ"`) is an error that lists the
+  known ids, so a typo can't read as "no alerts". `"SIR"` points to `"SI"`.
+- **The feeds keep no history.** MTA's feeds list only what is live now. For
+  a date before the feed's own day, `check_route_on_date` gives
+  `disrupted: null` rather than `false`. All three date tools add a
+  `past_date_note`, even when they found something: what ended is gone.
 - **Answers are compact JSON,** one line with no indentation, to save tokens.
   In a sample of four answers from the fixtures, that cut 13 to 34 percent of
   the characters.
@@ -227,8 +235,8 @@ Is a route disrupted on a date, optionally at one station?
 | Field | Meaning |
 |---|---|
 | `route_id`, `date` | What you asked |
-| `disrupted` | `true` if any relevant alert counts as a disruption and applies on the date. `null` if the only such alerts are live ones with no end time and the date is later than today: neither yes nor no. Otherwise `false` |
-| `disrupted_note` | When a relevant alert has `applies_on_date: null`, a sentence naming it and saying it was not counted. Otherwise `null` |
+| `disrupted` | `true` if any relevant alert counts as a disruption and applies on the date. `null`, neither yes nor no, in three cases: the only such alerts are live ones with no end time and the date is later than today; no alert applies and the date is before the feed's own day, which the live feed cannot show; or the route does not serve the station and no alert on the route names it. Otherwise `false` |
+| `disrupted_note` | Why `disrupted` is `null`, or, when a relevant alert has `applies_on_date: null`, a sentence naming it and saying it was not counted. For a station the route does not serve, it names a station of the same name on the route, if there is one. Otherwise `null` |
 | `station` | `{stop_id, stop_name, routes, accessibility}` for the station used, or `null`. `accessibility` is MTA's ADA status; see [docs/accessibility.md](accessibility.md#station-accessibility) |
 | `station_matched_by` | `"stop_id"`, `"station name, narrowed to route …"`, or `null` |
 | `station_serves_route` | Whether that station is on this route in MTA's schedule data. `null` with no station |
@@ -304,6 +312,7 @@ when you can.
 | `date` | The date used |
 | `filters` | The filters applied |
 | `alert_count` | Alerts that match, on every page |
+| `past_date_note` | For a date before the feed's own day, a sentence saying the counts cover only alerts still live: an alert that ended was removed from the feed. `null` otherwise |
 | `disrupting_alert_count` | How many of those count as disruptions and apply on the date |
 | `unknown_on_date_count` | How many have `applies_on_date: null`: live alerts with no end time, asked about a later date. They may or may not apply then. This counts alerts whose **date** is undecided, of any type. It does not count unrecognized types: see `unrecognized_on_date_count` |
 | `unrecognized_on_date_count` | How many have an `alert_type` this server doesn't recognize (effect `unknown`) and apply on the date (`applies_on_date: true`). Alerts whose date is undecided are in `unknown_on_date_count` instead |
@@ -353,7 +362,7 @@ returned 10 at a time.
 | `paging` | This page: `total`, `returned`, `offset`, `limit`, `next_offset`, `showing` |
 | `unambiguous` | `true` if there's one candidate, or the first scores higher than the second |
 | `candidates` | `{stop_id, stop_name, lat, lon, routes, score, accessibility}`, best first |
-| `note` | What to do when it's ambiguous, otherwise `null` |
+| `note` | With no match, that no station matched (and, with `route_id`, whether the name is on other routes); when it's ambiguous, what to do. Otherwise `null` |
 | `station_data` | When and where the station list came from: `generated_at`, `source_url`, `station_count`, `route_membership`, and a note |
 | `ada_data` | When and where the ADA status came from, and what it means |
 

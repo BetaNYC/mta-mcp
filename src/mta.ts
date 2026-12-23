@@ -464,6 +464,13 @@ export function assertIsoDate(date: string): string {
   if (!ISO_DATE.test(date)) {
     throw new Error(`Invalid date '${date}': expected YYYY-MM-DD format.`);
   }
+  // A day that does not exist (2026-02-30) would roll over to another day in Date.UTC and be
+  // answered as that day. Rejected here, so every tool refuses it the way whats_changed does.
+  const [y, m, d] = date.split("-").map(Number);
+  const back = new Date(Date.UTC(y, m - 1, d));
+  if (back.getUTCFullYear() !== y || back.getUTCMonth() !== m - 1 || back.getUTCDate() !== d) {
+    throw new Error(`Invalid date '${date}': there is no such day on the calendar. Check the month and day.`);
+  }
   return date;
 }
 
@@ -729,6 +736,35 @@ export function scoreStation(query: string, stopName: string): number {
 }
 
 export type StationMatch = Station & { score: number };
+
+/** Every route_id that serves at least one station in the bundled snapshot. */
+export const KNOWN_ROUTES: readonly string[] = [
+  ...new Set(STATIONS.stations.flatMap((s) => s.routes)),
+].sort();
+
+/** Names people type for a route that are not its GTFS route_id. */
+const ROUTE_HINTS: Readonly<Record<string, string>> = {
+  SIR: "The Staten Island Railway's route_id is 'SI'.",
+  S: "Each shuttle has its own route_id: 'GS' (42 St), 'FS' (Franklin Av) and 'H' (Rockaway Park).",
+};
+
+/**
+ * Refuse a route_id no station in the bundled snapshot is served by. Without this, a typo or a
+ * line that does not run ('T', 'SIR', 'ZZZ') matches no alert and reads as "not disrupted".
+ * `extra` lists ids a tool accepts beyond these (the elevator feed's bare 'S').
+ */
+export function assertKnownRoute(routeId: string, extra: readonly string[] = []): void {
+  // Without route membership there is nothing to check against; the route filter says so itself.
+  if (!STATIONS.route_membership) return;
+  if (KNOWN_ROUTES.includes(routeId) || extra.includes(routeId)) return;
+  const upper = routeId.trim().toUpperCase();
+  const hint =
+    ROUTE_HINTS[upper] ??
+    (upper !== routeId && KNOWN_ROUTES.includes(upper) ? `Route ids are upper case: did you mean '${upper}'?` : "");
+  throw new Error(
+    `Route '${routeId}' is not recognized: no station in the bundled station list (MTA's static GTFS, generated ${STATIONS.generated_at}) is served by it, so this server cannot answer for it. ${hint ? `${hint} ` : ""}Known route ids: ${KNOWN_ROUTES.join(", ")}.`
+  );
+}
 
 /** Thrown when a route filter is asked for and the bundled snapshot cannot serve it. */
 export function assertRouteFilterAvailable(): void {

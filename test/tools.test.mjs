@@ -5,6 +5,8 @@ import { INSTRUCTIONS, TOOLS, callTool } from "../dist/tools.js";
 import {
   ENE_CURRENT_URL,
   ENE_UPCOMING_URL,
+  equipmentByCode,
+  stationById,
   STATIONS_DATA_SOURCE,
   SUBWAY_ALERTS_URL,
   todayIso,
@@ -300,11 +302,11 @@ test("with no station tagging, a route-level alert still counts against a statio
   const result = await call("check_route_on_date", {
     route_id: "Q",
     date: SAT,
-    stop_id: "628", // not a Q station, but the point is the untagged alert
+    stop_id: "Q05", // a Q station the alert does not name
   });
   assert.equal(result.alerts[0].betanyc.relevant_to_station, true);
   assert.equal(result.disrupted, true);
-  assert.equal(result.station_serves_route, false);
+  assert.equal(result.station_serves_route, true);
 });
 
 test("no matching alert is reported as a route-level answer, not an all-clear", async () => {
@@ -443,9 +445,9 @@ test("a row with no station name is kept and counted, not dropped", async () => 
 });
 
 test("an empty route search carries a note too", async () => {
-  const unknown = await call("get_accessibility_outages", { route_id: "ZZ" });
-  assert.equal(unknown.outage_count, 0);
-  assert.match(unknown.no_match_note, /No row in the feed lists route 'ZZ'/);
+  // A route no station is served by is refused outright (bench loop 1), not answered as zero.
+  const unknown = await callExpectingError("get_accessibility_outages", { route_id: "ZZ" });
+  assert.match(unknown, /Route 'ZZ' is not recognized/);
 
   // The 6 has outages in the feed, but none scheduled to start by 2020.
   const early = await call("get_accessibility_outages", { route_id: "6", date: "2020-01-01" });
@@ -1181,4 +1183,132 @@ test("seven tools are advertised, with the names the docs use", () => {
       "whats_changed",
     ]
   );
+});
+
+// ─── Bench loop 1: never read "not disrupted" when the server could not know ──
+
+test("a day that does not exist is refused by every tool that takes a date", async () => {
+  for (const [name, args] of [
+    ["check_route_on_date", { route_id: "6", date: "2026-02-29" }],
+    ["check_route_on_date", { route_id: "D", date: "2026-02-30" }],
+    ["get_service_alerts", { date: "2027-02-29" }],
+    ["get_accessibility_outages", { date: "2026-02-30" }],
+  ]) {
+    const message = await callExpectingError(name, args);
+    assert.match(message, /no such day on the calendar/, `${name} ${args.date}`);
+  }
+  // A real leap day still answers.
+  await call("check_route_on_date", { route_id: "6", date: "2028-02-29" });
+});
+
+test("an unknown route is refused, not answered as not disrupted", async () => {
+  for (const [name, args] of [
+    ["check_route_on_date", { route_id: "T", date: SAT }],
+    ["check_route_on_date", { route_id: "ZZZ", date: SAT, station: "125 St" }],
+    ["get_service_alerts", { route_id: "T", date: SAT }],
+    ["get_service_alerts", { route_id: "ZZZ" }],
+    ["resolve_station", { query: "125 St", route_id: "ZZZ" }],
+    ["get_accessibility_outages", { route_id: "ZZZ" }],
+  ]) {
+    const message = await callExpectingError(name, args);
+    assert.match(message, /is not recognized/, `${name} ${args.route_id}`);
+  }
+});
+
+test("'SIR' points to 'SI', and a lower-case id to its upper-case form", async () => {
+  const sir = await callExpectingError("check_route_on_date", { route_id: "SIR", date: SAT });
+  assert.match(sir, /'SI'/);
+  const lower = await callExpectingError("get_service_alerts", { route_id: "6x" });
+  assert.match(lower, /did you mean '6X'/);
+  // The elevator feed's bare 'S' and lower-case ids are still accepted there, as before.
+  await call("get_accessibility_outages", { route_id: "S" });
+  await call("get_accessibility_outages", { route_id: "a" });
+});
+
+test("a date before the feed was published is indeterminate, not an all-clear", async () => {
+  const result = await call("check_route_on_date", { route_id: "SI", date: "2025-12-23" });
+  assert.equal(result.alert_count, 0);
+  assert.equal(result.disrupted, null);
+  assert.match(result.disrupted_note, /before .*live feed|cannot show/);
+  const alerts = await call("get_service_alerts", { route_id: "SI", date: "2025-12-23" });
+  assert.match(alerts.past_date_note, /cannot show/);
+  const outages = await call("get_accessibility_outages", { date: "2025-12-23" });
+  assert.match(outages.past_date_note, /cannot show/);
+  // Today and later dates carry no such note.
+  const sat = await call("get_service_alerts", { date: SAT });
+  assert.equal(sat.past_date_note, null);
+});
+
+test("a station the route does not serve withholds the answer and names the right station", async () => {
+  const result = await call("check_route_on_date", { route_id: "6", stop_id: "A15", date: SAT });
+  assert.equal(result.station_serves_route, false);
+  assert.equal(result.disrupted, null);
+  assert.match(result.disrupted_note, /does not serve/);
+  assert.match(result.disrupted_note, /621/);
+});
+
+test("resolve_station with no match says so, not that several match", async () => {
+  const none = await call("resolve_station", { query: "Hogwarts Station" });
+  assert.equal(none.match_count, 0);
+  assert.match(none.note, /No station matches/);
+  assert.doesNotMatch(none.note, /More than one/);
+  const offRoute = await call("resolve_station", { query: "Times Sq-42 St", route_id: "6" });
+  assert.equal(offRoute.match_count, 0);
+  assert.match(offRoute.note, /none of them on route 6/);
+});
+
+test("without a station, outage rows say they carry no inventory block", async () => {
+  const result = await call("get_accessibility_outages", {});
+  assert.ok(result.outages.every((o) => o.betanyc?.inventory === undefined));
+  assert.match(result.inventory_data.note, /stop_id or station/);
+  const tool = TOOLS.find((t) => t.name === "get_accessibility_outages");
+  assert.match(tool.description, /With stop_id or station/);
+});
+
+test("an elevator search with a station the route does not serve says so, and names the right station", async () => {
+  const wrong = await call("get_accessibility_outages", { route_id: "4", stop_id: "116" });
+  assert.equal(wrong.outage_count, 0);
+  assert.match(wrong.route_note, /route 4 does not serve 125 St \(116\)/);
+  assert.match(wrong.route_note, /621/);
+  assert.match(wrong.route_note, /1 outage at 125 St \(116\) is hidden/); // ES102, trainno 1
+  assert.match(wrong.no_match_note, /does not serve/);
+  assert.doesNotMatch(wrong.no_match_note, /No outage row is at this station/);
+  const right = await call("get_accessibility_outages", { route_id: "1", stop_id: "116" });
+  assert.equal(right.route_note, null);
+  assert.equal(right.outage_count, 1);
+  // A diamond or shuttle id the feed writes another way is still on its route.
+  assert.equal((await call("get_accessibility_outages", { route_id: "6X", stop_id: "621" })).route_note, null);
+});
+
+test("check_route_on_date says a past date is incomplete even when it found something, elevators too", async () => {
+  const past = await call("check_route_on_date", { route_id: "1", stop_id: "116", date: "2025-12-23", include_accessibility: true });
+  assert.match(past.past_date_note, /keeps no archive/);
+  assert.match(past.accessibility_outages.past_date_note, /keeps no archive/);
+  const sat = await call("check_route_on_date", { route_id: "6", date: SAT });
+  assert.equal(sat.past_date_note, null);
+});
+
+test("an outage with a blank trainno counts only on its own station's routes", async () => {
+  // New Dorp's EL787 (S22, SI) came with trainno "" on 2026-12-23 and was counted on the 4 and the 7.
+  const mutated = structuredClone(ENE_CURRENT);
+  const row = mutated.find((r) => r.isupcomingoutage === "N" && equipmentByCode(r.equipment)?.stop_ids.length === 1);
+  const stop = stationById(equipmentByCode(row.equipment).stop_ids[0]);
+  row.trainno = "";
+  const off = ["SI", "G", "L"].find((r) => !stop.routes.includes(r));
+  const previousTtl = process.env.MTA_MCP_CACHE_TTL_MS;
+  process.env.MTA_MCP_CACHE_TTL_MS = "0";
+  eneCurrentBody = mutated;
+  try {
+    const has = async (route_id) =>
+      (await call("get_accessibility_outages", { route_id, limit: 200 })).outages.some((o) => o.equipment === row.equipment);
+    assert.equal(await has(off), false);
+    assert.equal(await has(stop.routes[0]), true);
+    row.equipment = "EL-NOT-IN-INVENTORY"; // not placed anywhere: still cannot be ruled out
+    assert.equal(await has(off), true);
+  } finally {
+    eneCurrentBody = ENE_CURRENT;
+    await callTool("get_accessibility_outages", {});
+    if (previousTtl === undefined) delete process.env.MTA_MCP_CACHE_TTL_MS;
+    else process.env.MTA_MCP_CACHE_TTL_MS = previousTtl;
+  }
 });

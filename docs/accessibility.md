@@ -160,7 +160,7 @@ an empty list.
 | `stop_id` | The `stop_id` you passed, or `null` |
 | `route_id` | The `route_id` you passed, or `null` |
 | `route_tokens_matched` | The `trainno` values that counted as your route, like `["6X", "6"]`. `null` with no `route_id` |
-| `route_note` | A warning when your route matched `S`, since the feed doesn't say which shuttle. Otherwise `null` |
+| `route_note` | A warning when your route matched `S`, since the feed doesn't say which shuttle. Also when the route does not serve your `stop_id`: it names the station of the same name on the route, and says how many outages the route filter hid. Otherwise `null` |
 | `station_accessibility` | With `stop_id`, the station's ADA status. See [Station accessibility](#station-accessibility). `null` without one |
 | `matched_by` | How rows were matched: by equipment ID first with a `stop_id`, or by name with `station`. `null` if you didn't filter by station |
 | `outage_count` | Outages that match, on every page. `outages` holds one page of them: 50 by default, at most 200 (`limit`, `offset`) |
@@ -169,6 +169,7 @@ an empty list.
 | `feed_note` | Which kind of outage this answer covers |
 | `no_match_note` | When a station or route search returns nothing, why that isn't proof of no outage and what to try next. `null` otherwise |
 | `rows_without_station` | With a station search, how many returned rows had no `station` name and were kept because they can't be ruled out. `null` without one |
+| `past_date_note` | For a date before today, a sentence saying outages that ended are no longer in the feed, so the answer cannot show that day. `null` otherwise |
 | `date_caveats` | For a date query, the returned rows whose dates couldn't be trusted, with the reason. See [Dates](#dates). `null` with no `date` |
 | `outages` | MTA's rows, unchanged, each followed by whichever of our three fields below apply. Rows placed by equipment ID come first, then name matches, best first. The example above shows one of the two |
 | `complex_outages` | With `stop_id`, outages at other stations in the same station complex, placed there by equipment ID. `null` if the station isn't in a complex or you didn't pass `stop_id` |
@@ -394,6 +395,9 @@ For the full detail, including `date_caveats` and rows set aside, call
 `get_accessibility_outages` with the same `stop_id` and `date`.
 
 ## Routes
+
+A row with a blank `trainno` is placed by its equipment's station in MTA's inventory,
+and kept only if that can't be done or the route stops there.
 
 `route_id` keeps rows whose `trainno` includes the route, as a whole value
 between slashes, commas, or spaces, so `L` doesn't match `LIRR`. The feed never uses GTFS's
