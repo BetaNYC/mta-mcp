@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { STATION_ADA } from "../dist/mta.js";
 import { INSTRUCTIONS, TOOLS, callTool } from "../dist/tools.js";
 import {
   ENE_CURRENT_URL,
@@ -777,22 +778,30 @@ test("a free-text station search tags rows as name matches and shows the invento
 });
 
 test("a not-accessible station with ADA elevators isn't told it may have none", async () => {
-  // 149 St-Hostos (415) is listed not accessible, but the inventory codes
-  // ADA-compliant EL100-EL102 there. No outage there on this date.
-  const hostos = await call("get_accessibility_outages", { stop_id: "415", date: SAT });
-  assert.equal(hostos.outage_count, 0);
-  assert.match(hostos.no_match_note, /codes 3 ADA-compliant elevator\(s\) here \(EL100, EL101, EL102\)/);
-  assert.doesNotMatch(hostos.no_match_note, /may be no elevator/);
-  assert.match(hostos.no_match_note, /not proof the station is usable/);
+  // Until 2026-12 this was real: 149 St-Hostos (415) was listed not accessible while the inventory
+  // coded ADA-compliant EL100-EL102 there. MTA has since listed it fully accessible, so the old
+  // status is put back for this test.
+  const row = STATION_ADA.stations.find((s) => s.stop_id === "415");
+  const now = row.ada;
+  row.ada = 0;
+  try {
+    const hostos = await call("get_accessibility_outages", { stop_id: "415", date: SAT });
+    assert.equal(hostos.outage_count, 0);
+    assert.match(hostos.no_match_note, /codes 3 ADA-compliant elevator\(s\) here \(EL100, EL101, EL102\)/);
+    assert.doesNotMatch(hostos.no_match_note, /may be no elevator/);
+    assert.match(hostos.no_match_note, /not proof the station is usable/);
 
-  const route = await call("check_route_on_date", {
-    route_id: "4",
-    date: SAT,
-    stop_id: "415",
-    include_accessibility: true,
-  });
-  assert.match(route.accessibility_outages.note, /codes 3 ADA-compliant elevator/);
-  assert.match(route.accessibility_outages.note, /not proof the station is usable/);
+    const route = await call("check_route_on_date", {
+      route_id: "4",
+      date: SAT,
+      stop_id: "415",
+      include_accessibility: true,
+    });
+    assert.match(route.accessibility_outages.note, /codes 3 ADA-compliant elevator/);
+    assert.match(route.accessibility_outages.note, /not proof the station is usable/);
+  } finally {
+    row.ada = now;
+  }
 });
 
 test("unfiltered and route-only answers carry no betanyc object and no null extras", async () => {

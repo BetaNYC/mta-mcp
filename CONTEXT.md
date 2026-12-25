@@ -73,7 +73,7 @@ someone at the 6 platform.
 | `ada` | our `status` | means |
 |---|---|---|
 | `1` | `fully_accessible` | accessible in both directions |
-| `2` | `partially_accessible` | accessible in **one direction only**, per `ada_northbound`/`ada_southbound`. All 9 in the 2026-09-22 snapshot. MTA's `ada_notes` can narrow it further ("Uptown local only") |
+| `2` | `partially_accessible` | accessible in **one direction only**, per `ada_northbound`/`ada_southbound`. All 8 in the 2026-12-25 snapshot. MTA's `ada_notes` can narrow it further ("Uptown local only") |
 | `0` | `not_accessible` | no accessible path |
 
 An ADA status is a designation, not a working state. An elevator outage can

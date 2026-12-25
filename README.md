@@ -1,6 +1,6 @@
 # mta-mcp
 
-> ⚠️ **Alpha, v0.6.0.** This is early code. We are sharing it now to find out
+> ⚠️ **Alpha, v0.7.0.** This is early code. We are sharing it now to find out
 > what breaks. Tool names, parameters, and response shapes may change without
 > notice, so please don't build anything important on it yet.
 >
@@ -11,7 +11,7 @@
 >   conventions, but the status rank it documents in every entity ID showed up
 >   on 1 of 150 subway entities (see
 >   [below](#dont-rely-on-the-status-rank-in-entity-ids)).
-> - The effect classification covers 15 `alert_type` values, the ones we saw in
+> - The effect classification covers 19 `alert_type` values, the ones we saw in
 >   live pulls on 2026-09-16 and 2026-12-13. MTA can send others. An unrecognized value counts
 >   as a disruption, so answers err on the side of caution until someone adds
 >   that value to the map.
@@ -359,8 +359,9 @@ There is no `npx` option. See [docs/terms-compliance.md](docs/terms-compliance.m
 
 ## Keep your data current
 
-**Keeping the bundled data current is your job.** Three snapshots ship in
-`data/`, and nothing updates them for you:
+**On BetaNYC's server, [mcp.beta.nyc](https://mcp.beta.nyc), this happens every
+night.** If you run your own copy, keeping the bundled data current is your job.
+Three snapshots ship in `data/`:
 
 | File | What it holds | From | Refresh |
 |---|---|---|---|
@@ -368,8 +369,7 @@ There is no `npx` option. See [docs/terms-compliance.md](docs/terms-compliance.m
 | `data/station_ada.json` | Each station's ADA status | data.ny.gov `39hk-dx4f`. data.ny.gov lists its frequency as "As needed" | `npm run accessibility-data` |
 | `data/equipment.json` | Elevator and escalator inventory and alternate routes | data.ny.gov `94fv-bak7`. data.ny.gov lists "Daily" | `npm run accessibility-data` |
 
-The server never refreshes them itself, and there is no scheduled job. That is
-a design choice: the server contacts MTA only for its live feeds, in direct
+The server never refreshes them itself. That is a design choice: the server contacts MTA only for its live feeds, in direct
 response to a tool call. [docs/terms-compliance.md](docs/terms-compliance.md)
 covers the terms that apply to the snapshots.
 
@@ -399,6 +399,19 @@ its threshold, the answer also carries `snapshot_warning`, for example:
 The thresholds are 30 days for the two data.ny.gov files and 90 for the
 station list. The server also logs each snapshot's date and age to stderr when
 it starts.
+
+**To refresh on a schedule**, keep a copy outside the repository, so nothing in
+`data/` changes:
+
+```bash
+node scripts/refresh-data-dir.mjs /path/to/mta-data    # after npm run build
+```
+
+Then start the server with `MTA_DATA_DIR=/path/to/mta-data`, and restart it after
+each refresh. The script makes three requests: MTA's static GTFS and two
+data.ny.gov data sets, never the live feeds. New files replace the old ones only
+when all three pass a check, and the server falls back to `data/` if the folder is
+missing, damaged or older. Once a day is plenty.
 
 ---
 
@@ -444,11 +457,12 @@ Claude Desktop doesn't expand `${HOME}`, so use an absolute path.
 
 | Variable | Default | What it does |
 |---|---|---|
+| `MTA_DATA_DIR` | none | A folder with a refreshed copy of the three lists. See [Keep your data current](#keep-your-data-current) |
 | `MTA_MCP_CACHE_TTL_MS` | `60000` | How long a fetched feed is reused |
 | `MTA_MCP_MIN_INTERVAL_MS` | `1000` | Minimum gap between any two requests to MTA |
 
-These exist for testing and for making the server gentler. Please don't lower
-them. See [Responsible use](#responsible-use).
+The last two exist for testing and for making the server gentler. Please don't
+lower them. See [Responsible use](#responsible-use).
 
 ---
 
@@ -558,7 +572,7 @@ as `betanyc.effect: "added_at_local_stops"` with
 
 ### Unknown alert types count as disruptions
 
-The `alert_type` to effect map covers the 15 values we saw in live pulls on
+The `alert_type` to effect map covers the 19 values we saw in live pulls on
 2026-09-16 and 2026-12-13. MTA's status table lists 35, and the list isn't a documented, fixed
 set. Any value the map doesn't recognize gets `betanyc.effect: "unknown"`, counts as a
 disruption, appears in the response's `unknown_alert_types`, and applies to
@@ -597,11 +611,6 @@ separately.
 updates a few times a year. A new or renamed station won't resolve
 until the file is regenerated. An unrecognized `stop_id` returns a clear
 error. It does not answer for the whole route.
-
-The bundled `data/stations.json` does not yet record the SHA-256 of the MTA
-zip it was built from (`source_sha256`), and its `generated_from` still reads
-"saved copy of …". Refreshing it needs the network, so it was left as is: the
-source checksum will be recorded at the next refresh (`npm run stations`).
 
 The ADA status and equipment inventory are snapshots too, from data.ny.gov.
 MTA posts station ADA status as needed, so a newly accessible station can

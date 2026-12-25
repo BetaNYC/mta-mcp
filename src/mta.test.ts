@@ -205,12 +205,23 @@ test("an alert with no active_period is active on every date", () => {
 // ─── Effect classification ───────────────────────────────────────────────────
 
 test("every observed alert_type maps to an effect", () => {
-  assert.equal(Object.keys(EFFECT_BY_ALERT_TYPE).length, 15);
+  assert.equal(Object.keys(EFFECT_BY_ALERT_TYPE).length, 19);
   assert.equal(effectFor("Planned - Part Suspended"), "reduced");
   assert.equal(effectFor("Planned - Express to Local"), "added_at_local_stops");
   assert.equal(effectFor("Extra Service"), "added");
   assert.equal(effectFor("Delays"), "delay");
   assert.equal(effectFor("Station Notice"), "informational");
+});
+
+test("the four alert types of the 2026-12-25 holiday schedule", () => {
+  assert.equal(effectFor("Sunday Schedule"), "changed");
+  assert.equal(effectFor("Saturday Schedule"), "changed");
+  assert.equal(effectFor("No Scheduled Service"), "reduced");
+  // A live alert that also says "running with delays": a disruption, unlike its planned twin.
+  assert.equal(effectFor("Express to Local"), "changed");
+  for (const t of ["Sunday Schedule", "Saturday Schedule", "No Scheduled Service", "Express to Local"]) {
+    assert.equal(isDisrupting(effectFor(t)), true, `${t} counted as a disruption before it was known, and still does`);
+  }
 });
 
 test("live alert types without the Planned prefix, and the two new ones (#34)", () => {

@@ -151,7 +151,7 @@
       },
       "source_url": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip",
       "official": true,
-      "how_gathered": "A dated copy kept in the repository as data/stations.json, built from MTA's GTFS file by scripts/update-stations.mjs (npm run stations). The server never downloads it; whoever runs the server refreshes it by hand.",
+      "how_gathered": "A dated copy kept in the repository as data/stations.json, built from MTA's GTFS file by scripts/update-stations.mjs (npm run stations). The server never downloads it; on mcp.beta.nyc a nightly job refreshes it, and anyone else who runs the server refreshes it by hand.",
       "changes": {
         "changed": true,
         "steps": [
@@ -204,7 +204,7 @@
       },
       "source_url": "https://data.ny.gov/Transportation/MTA-Subway-Stations/39hk-dx4f",
       "official": true,
-      "how_gathered": "A dated copy kept in the repository as data/station_ada.json, pulled from the data.ny.gov API by scripts/update-accessibility-data.mjs (npm run accessibility-data). The server never downloads it; whoever runs the server refreshes it by hand.",
+      "how_gathered": "A dated copy kept in the repository as data/station_ada.json, pulled from the data.ny.gov API by scripts/update-accessibility-data.mjs (npm run accessibility-data). The server never downloads it; on mcp.beta.nyc a nightly job refreshes it, and anyone else who runs the server refreshes it by hand.",
       "changes": {
         "changed": true,
         "steps": [
@@ -258,7 +258,7 @@
       },
       "source_url": "https://data.ny.gov/Transportation/MTA-Subway-Elevator-and-Escalator-Asset-Inventory/94fv-bak7",
       "official": true,
-      "how_gathered": "A dated copy kept in the repository as data/equipment.json, pulled from the data.ny.gov API by scripts/update-accessibility-data.mjs (npm run accessibility-data). The server never downloads it; whoever runs the server refreshes it by hand.",
+      "how_gathered": "A dated copy kept in the repository as data/equipment.json, pulled from the data.ny.gov API by scripts/update-accessibility-data.mjs (npm run accessibility-data). The server never downloads it; on mcp.beta.nyc a nightly job refreshes it, and anyone else who runs the server refreshes it by hand.",
       "changes": {
         "changed": true,
         "steps": [

@@ -77,8 +77,8 @@ and they are why this server isn't on npm. See
   or entire stations are made ADA-accessible." So a newly accessible station
   can lag.
 
-On the 2026-09-22 pull, 324 stations are not accessible, 163 fully
-accessible, and 9 partially accessible. All 9 partial stations are accessible
+On the 2026-12-25 pull, 322 stations are not accessible, 166 fully
+accessible, and 8 partially accessible. All 8 partial stations are accessible
 in exactly one direction, and MTA's note can narrow that further: 86 St on the
 Lexington Avenue line (626) is "Uptown local only."
 
@@ -274,9 +274,7 @@ caught. After changing anything in `data/` another way, run
 Each file says where its data came from as a link, never as a path on the
 machine that built it. `data/stations.json` records `generated_from` (the
 MTA zip's URL) and, from its next refresh, `source_sha256` (the zip's
-SHA-256). The copy bundled now was built before that field existed, so it
-does not have `source_sha256` yet; it will appear the next time someone runs
-`npm run stations`. Built with `--from-zip`, `generated_from` says the zip
+SHA-256). Built with `--from-zip`, `generated_from` says the zip
 was a local file the operator supplied, said to be a copy of MTA's, and
 gives its SHA-256 (never its path), since the script cannot prove the file
 is MTA's. The other two files record the Socrata query they were pulled
@@ -286,8 +284,9 @@ drive path. The test checks path shapes, not the username running it.
 
 `npm run refresh-data` runs both commands.
 
-Nothing refreshes the snapshots for you: the server never fetches them, and
-there is no scheduled job. Refresh after every `git pull` (pull first, then
+On mcp.beta.nyc, `scripts/refresh-data-dir.mjs` refreshes a copy every night, and
+the server reads it from `MTA_DATA_DIR`. In your own copy nothing refreshes them
+for you: the server never fetches them. Refresh after every `git pull` (pull first, then
 refresh) or monthly, before relying on an answer for an event or a
 publication, and when MTA announces a newly accessible station. A refresh
 changes tracked files in `data/`, so run `git restore data/` before your next

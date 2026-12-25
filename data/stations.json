@@ -1,12 +1,13 @@
 {
-  "generated_at": "2026-09-17T04:49:10.816Z",
+  "generated_at": "2026-12-25T17:57:27.894Z",
   "source_url": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip",
   "source_files": [
     "stops.txt",
     "trips.txt",
     "stop_times.txt"
   ],
-  "generated_from": "saved copy of https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip",
+  "generated_from": "download of https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip",
+  "source_sha256": "acb122715bd90aeacf61f4559722ccf0b7de9c63317200a6dd7480246488f1e6",
   "filter": "location_type=1 (GTFS parent stations)",
   "route_membership": true,
   "stations_without_routes": [],
@@ -2298,8 +2299,7 @@
       "lat": 40.680429,
       "lon": -73.843853,
       "routes": [
-        "A",
-        "H"
+        "A"
       ]
     },
     {
@@ -3242,7 +3242,7 @@
     },
     {
       "stop_id": "G05",
-      "stop_name": "Jamaica Center-Parsons/Archer",
+      "stop_name": "Jamaica Center-York College",
       "lat": 40.702147,
       "lon": -73.801109,
       "routes": [
@@ -3543,8 +3543,7 @@
       "lat": 40.672097,
       "lon": -73.835919,
       "routes": [
-        "A",
-        "H"
+        "A"
       ]
     },
     {
@@ -3553,8 +3552,7 @@
       "lat": 40.668234,
       "lon": -73.834058,
       "routes": [
-        "A",
-        "H"
+        "A"
       ]
     },
     {
@@ -3563,8 +3561,7 @@
       "lat": 40.660476,
       "lon": -73.830301,
       "routes": [
-        "A",
-        "H"
+        "A"
       ]
     },
     {

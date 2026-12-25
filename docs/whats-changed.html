@@ -91,7 +91,7 @@ footer.site{background:var(--bg-blue);border-top:1px solid var(--border);margin-
 <h1>What&#x27;s changed</h1>
 <div class="wc-intro">
 <p>This page lists the changes to mta-mcp that a reader would notice: new tools, new data, changes to the website, and corrections when the server gave a wrong answer. Newest first. Routine data refreshes are not listed.</p>
-<ul><li><strong>History begins:</strong> 2026-09-17, the first version. Corrections made before this date may be missing.</li><li><strong>Data refresh:</strong> Service alerts and elevator and escalator outages come from MTA&#x27;s live feeds each time a tool is called. Station names, each station&#x27;s accessibility status and MTA&#x27;s elevator inventory are snapshots kept in the repository and refreshed by hand when needed.</li></ul>
+<ul><li><strong>History begins:</strong> 2026-09-17, the first version. Corrections made before this date may be missing.</li><li><strong>Data refresh:</strong> Service alerts and elevator and escalator outages come from MTA&#x27;s live feeds each time a tool is called. Station names, each station&#x27;s accessibility status and MTA&#x27;s elevator inventory are snapshots kept in the repository and refreshed by hand when needed.</li><li><strong>Update 2026-12-25:</strong> BetaNYC&#x27;s server, mcp.beta.nyc, now refreshes its copy of those three lists every night. In your own copy you still refresh them.</li></ul>
 <p>mta-mcp is not published to npm. You run it from your own copy of the repository, so a change reaches you when you update that copy and rebuild it. To report a bug in this server or ask for a new feature, <a href="https://github.com/BetaNYC/mta-mcp/issues">open an issue on GitHub</a>.</p>
 </div>
 <div class="wc-filters" hidden>
@@ -103,7 +103,18 @@ footer.site{background:var(--bg-blue);border-top:1px solid var(--border);margin-
 <label class="wc-option"><input type="checkbox" name="wc-corrections" value="Correction"> Corrections only</label>
 </fieldset>
 </div>
-<p class="wc-status" role="status" aria-live="polite" aria-atomic="true">Showing all 12 changes.</p>
+<p class="wc-status" role="status" aria-live="polite" aria-atomic="true">Showing all 13 changes.</p>
+<article class="wc-entry" id="2026-12-25-three-stations-we-listed-as-not-fully-accessible-now-are" data-tags="MCP Data Correction" aria-labelledby="2026-12-25-three-stations-we-listed-as-not-fully-accessible-now-are-title">
+<h2 id="2026-12-25-three-stations-we-listed-as-not-fully-accessible-now-are-title">Three stations we listed as not fully accessible now are</h2>
+<p class="wc-meta"><time datetime="2026-12-25">December 25, 2026</time></p>
+<p class="wc-tags"><span class="wc-visually-hidden">Tags: </span><span class="wc-tag">MCP</span><span class="wc-visually-hidden">, </span><span class="wc-tag">Data</span><span class="wc-visually-hidden">, </span><span class="wc-tag wc-tag-correction">Correction</span></p>
+<p>The saved lists of stations, station accessibility and elevators were three months old. They are now up to date, and BetaNYC&#x27;s server refreshes them every night. MTA now lists 137 St-City College on the 1, and 149 St-Hostos on the 2, 4 and 5, as fully accessible. Our old list said 137 St was accessible uptown only and 149 St was not accessible. One station has a new name: Jamaica Center-York College, which was Jamaica Center-Parsons/Archer. MTA also rewrote its directions for riders when an elevator is out at 161 St-Yankee Stadium. The server also knows four more kinds of alert that MTA uses on holidays, such as a Sunday schedule or a line that does not run that day.</p>
+<div class="wc-old-numbers"><p><strong>If you used the old numbers:</strong> If you asked whether 137 St-City College or 149 St-Hostos is accessible, or for a way around an elevator that is out at 161 St-Yankee Stadium, ask again. Live alerts and live elevator outages were not affected.</p></div>
+<p><strong>Who it affects:</strong> Riders who need an elevator, and anyone planning an event near these stations.</p>
+<p><strong>MCP version:</strong> <a href="https://github.com/BetaNYC/mta-mcp/blob/HEAD/CHANGELOG.md#070--2026-12-25">mta-mcp 0.7.0</a></p>
+<p><strong>More detail:</strong> <a href="https://github.com/BetaNYC/mta-mcp/blob/HEAD/README.md#keep-your-data-current">Keep your data current</a></p>
+<p class="wc-permalink"><a href="#2026-12-25-three-stations-we-listed-as-not-fully-accessible-now-are">Link to this change<span class="wc-visually-hidden">: Three stations we listed as not fully accessible now are</span></a></p>
+</article>
 <article class="wc-entry" id="2026-12-23-the-route-check-no-longer-gives-an-all-clear-it-cannot-back-up" data-tags="MCP Correction" aria-labelledby="2026-12-23-the-route-check-no-longer-gives-an-all-clear-it-cannot-back-up-title">
 <h2 id="2026-12-23-the-route-check-no-longer-gives-an-all-clear-it-cannot-back-up-title">The route check no longer gives an all-clear it cannot back up</h2>
 <p class="wc-meta"><time datetime="2026-12-23">December 23, 2026</time></p>
