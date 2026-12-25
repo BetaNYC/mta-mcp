@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This package is not published to npm. Version numbers track the local build. See [docs/terms-compliance.md](docs/terms-compliance.md).
 
+## [0.7.0] — 2026-12-25
+
+### Fixed
+
+- **The bundled station, accessibility and elevator lists were from September 2026 (#33, #36).**
+  Refreshed on 2026-12-25. MTA now lists 137 St-City College (115) and both 149 St-Hostos stations
+  (222, 415) as fully accessible; the old lists had 115 as uptown only and the other two as not
+  accessible. `G05` is now Jamaica Center-York College. MTA rewrote the directions for the elevators
+  at 161 St-Yankee Stadium, which had said they were out for replacement.
+- `ada_notes` of `"NaN"`, which data.ny.gov now sends for an empty field, is read as empty.
+
+### Added
+
+- `MTA_DATA_DIR`, a folder with a refreshed copy of the three lists, and
+  `scripts/refresh-data-dir.mjs`, which fills it. mcp.beta.nyc runs it every night. A copy that is
+  missing, damaged, short or older than the bundled one is not used.
+- `--out-dir` on both update scripts.
+- Four alert types from the 2026-12-25 feed: `Sunday Schedule` and `Saturday Schedule` (`changed`),
+  `No Scheduled Service` (`reduced`), and a live `Express to Local` (`changed`). All four already
+  counted as disruptions, as unknown types do.
+
 ## [0.6.0] — 2026-12-23
 
 ### Fixed

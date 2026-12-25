@@ -16,6 +16,8 @@
 //   node scripts/update-accessibility-data.mjs --from-dir D # D/39hk-dx4f.json and
 //                                                           # D/94fv-bak7.json, saved
 //                                                           # from the same URLs
+//   ... --out-dir O                                         # read O/stations.json, write both
+//                                                           # files to O, leave data/ alone
 //
 // Field names below are the Socrata API names in each dataset's column
 // metadata (https://data.ny.gov/api/views/<id>.json), read on 2026-09-22.
@@ -116,10 +118,12 @@ function code(value, allowed, field, stopId) {
   return n;
 }
 
-const text = (value) => {
+export const text = (value) => {
   if (value === undefined || value === null) return null;
   const t = String(value).trim();
-  return t === "" ? null : t;
+  // Since a data.ny.gov update between 2026-09-23 and 2026-12-25, an empty ada_notes arrives as
+  // the text "NaN" (488 of 496 stations). That is an export artifact, not a note from MTA.
+  return t === "" || t === "NaN" ? null : t;
 };
 
 /**
@@ -309,7 +313,12 @@ async function main(argv) {
   const dir = dirIdx !== -1 ? argv[dirIdx + 1] : null;
   if (dirIdx !== -1 && !dir) throw new Error("--from-dir needs a directory");
 
-  const stations = JSON.parse(readFileSync(join(DATA_DIR, "stations.json"), "utf8")).stations;
+  const outIdx = argv.indexOf("--out-dir");
+  const outDir = outIdx !== -1 ? argv[outIdx + 1] : null;
+  if (outIdx !== -1 && !outDir) throw new Error("--out-dir needs a directory");
+  const to = outDir ?? DATA_DIR;
+
+  const stations = JSON.parse(readFileSync(join(to, "stations.json"), "utf8")).stations;
 
   // One request per dataset, one after the other.
   const st = dir ? readRows(dir, STATIONS_DATASET) : await fetchRows(STATIONS_DATASET);
@@ -328,7 +337,7 @@ async function main(argv) {
   }
 
   writeFileSync(
-    join(DATA_DIR, "station_ada.json"),
+    join(to, "station_ada.json"),
     serialize(
       {
         generated_at: generatedAt,
@@ -348,7 +357,7 @@ async function main(argv) {
   );
 
   writeFileSync(
-    join(DATA_DIR, "equipment.json"),
+    join(to, "equipment.json"),
     serialize(
       {
         generated_at: generatedAt,
@@ -363,7 +372,7 @@ async function main(argv) {
     )
   );
 
-  writeChecksums();
+  if (!outDir) writeChecksums();
 
   process.stdout.write(
     `${JSON.stringify({ station_ada: ada.summary, equipment: { ...equipment.summary, unresolved: equipment.summary.unresolved.length } }, null, 2)}\n`

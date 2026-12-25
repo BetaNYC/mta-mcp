@@ -4,8 +4,18 @@ This page lists the changes to mta-mcp that a reader would notice: new tools, ne
 
 - **History begins:** 2026-09-17, the first version. Corrections made before this date may be missing.
 - **Data refresh:** Service alerts and elevator and escalator outages come from MTA's live feeds each time a tool is called. Station names, each station's accessibility status and MTA's elevator inventory are snapshots kept in the repository and refreshed by hand when needed.
+- **Update 2026-12-25:** BetaNYC's server, mcp.beta.nyc, now refreshes its copy of those three lists every night. In your own copy you still refresh them.
 
 mta-mcp is not published to npm. You run it from your own copy of the repository, so a change reaches you when you update that copy and rebuild it. To report a bug in this server or ask for a new feature, [open an issue on GitHub](https://github.com/BetaNYC/mta-mcp/issues).
+
+## 2026-12-25: Three stations we listed as not fully accessible now are
+
+- **Tags:** MCP, Data, Correction
+- **What changed:** The saved lists of stations, station accessibility and elevators were three months old. They are now up to date, and BetaNYC's server refreshes them every night. MTA now lists 137 St-City College on the 1, and 149 St-Hostos on the 2, 4 and 5, as fully accessible. Our old list said 137 St was accessible uptown only and 149 St was not accessible. One station has a new name: Jamaica Center-York College, which was Jamaica Center-Parsons/Archer. MTA also rewrote its directions for riders when an elevator is out at 161 St-Yankee Stadium. The server also knows four more kinds of alert that MTA uses on holidays, such as a Sunday schedule or a line that does not run that day.
+- **If you used the old numbers:** If you asked whether 137 St-City College or 149 St-Hostos is accessible, or for a way around an elevator that is out at 161 St-Yankee Stadium, ask again. Live alerts and live elevator outages were not affected.
+- **Who it affects:** Riders who need an elevator, and anyone planning an event near these stations.
+- **MCP version:** [mta-mcp 0.7.0](CHANGELOG.md#070--2026-12-25)
+- **More detail:** [Keep your data current](README.md#keep-your-data-current)
 
 ## 2026-12-23: The route check no longer gives an all-clear it cannot back up
 

@@ -329,7 +329,7 @@ Every station in `resolve_station`, `check_route_on_date`, and
 `mta_notes` is MTA's `ada_notes`, word for word, and it's what to say to a
 rider. It can be narrower than the direction: 86 St on the Lexington Avenue
 line (`626`) is accessible Uptown, and MTA's note says "Uptown local only."
-In the 2026-09-22 snapshot there are 9 partially accessible stations, and
+In the 2026-12-25 snapshot there are 8 partially accessible stations, and
 every one is accessible in exactly one direction.
 
 `accessible_direction` is MTA's rider label for the accessible side, taken

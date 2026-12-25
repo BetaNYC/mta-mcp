@@ -19,6 +19,7 @@
 // Usage:
 //   node scripts/update-stations.mjs                # download the official zip
 //   node scripts/update-stations.mjs --from-zip P   # use a local gtfs_subway.zip
+//   ... --out-dir D                                 # write D/stations.json, leave data/ alone
 //
 // Source: https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip, linked from
 // https://www.mta.info/developers ("Subway, regular; typically updated a few
@@ -224,6 +225,11 @@ function main(argv) {
     throw new Error("--from-zip requires a path to a gtfs_subway.zip");
   }
 
+  const outIdx = argv.indexOf("--out-dir");
+  const outDir = outIdx !== -1 ? argv[outIdx + 1] : null;
+  if (outIdx !== -1 && !outDir) throw new Error("--out-dir needs a directory");
+  const outPath = outDir ? join(outDir, "stations.json") : OUT_PATH;
+
   let zipPath = localZip;
   let cleanup = () => {};
   if (!zipPath) {
@@ -267,9 +273,9 @@ function main(argv) {
     cleanup();
   }
 
-  writeFileSync(OUT_PATH, `${JSON.stringify(payload, null, 2)}\n`);
-  writeChecksums();
-  process.stdout.write(`Wrote ${payload.count} stations to ${OUT_PATH}, and data/SHA256SUMS\n`);
+  writeFileSync(outPath, `${JSON.stringify(payload, null, 2)}\n`);
+  if (!outDir) writeChecksums();
+  process.stdout.write(`Wrote ${payload.count} stations to ${outPath}${outDir ? "" : ", and data/SHA256SUMS"}\n`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

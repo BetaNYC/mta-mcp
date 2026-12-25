@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-09-23T03:01:26.282Z",
+  "generated_at": "2026-12-25T17:57:28.651Z",
   "source": {
-    "data_pulled_at": "2026-09-23T02:54:06.424Z",
+    "data_pulled_at": "2026-12-25T17:57:28.327Z",
     "dataset_id": "39hk-dx4f",
     "name": "MTA Subway Stations",
     "page_url": "https://data.ny.gov/Transportation/MTA-Subway-Stations/39hk-dx4f",
@@ -18,7 +18,7 @@
       "north_direction_label",
       "south_direction_label"
     ],
-    "generated_from": "saved response of https://data.ny.gov/resource/39hk-dx4f.json?%24select=gtfs_stop_id%2Cstation_id%2Ccomplex_id%2Cstop_name%2Cada%2Cada_northbound%2Cada_southbound%2Cada_notes%2Cnorth_direction_label%2Csouth_direction_label&%24order=gtfs_stop_id&%24limit=5000",
+    "generated_from": "https://data.ny.gov/resource/39hk-dx4f.json?%24select=gtfs_stop_id%2Cstation_id%2Ccomplex_id%2Cstop_name%2Cada%2Cada_northbound%2Cada_southbound%2Cada_notes%2Cnorth_direction_label%2Csouth_direction_label&%24order=gtfs_stop_id&%24limit=5000",
     "terms": {
       "name": "OPEN-NY Terms of Use",
       "url": "https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52"
@@ -35,13 +35,15 @@
     "matched": 496,
     "missing_from_dataset": [],
     "not_in_stations_json": [],
-    "stop_name_differs_from_stations_json": [],
+    "stop_name_differs_from_stations_json": [
+      "G05"
+    ],
     "ada_counts": {
-      "not_accessible": 324,
-      "fully_accessible": 163,
-      "partially_accessible": 9
+      "not_accessible": 322,
+      "fully_accessible": 166,
+      "partially_accessible": 8
     },
-    "partially_accessible_one_direction_only": 9,
+    "partially_accessible_one_direction_only": 8,
     "directional_flags_disagree_with_ada": []
   },
   "count": 496,
@@ -58,7 +60,7 @@
     {"stop_id":"112","station_mrn":302,"complex_mrn":605,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Uptown","south_direction_label":"Downtown"},
     {"stop_id":"113","station_mrn":303,"complex_mrn":303,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Uptown","south_direction_label":"Downtown"},
     {"stop_id":"114","station_mrn":304,"complex_mrn":304,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Uptown","south_direction_label":"Downtown"},
-    {"stop_id":"115","station_mrn":305,"complex_mrn":305,"ada":2,"ada_northbound":1,"ada_southbound":0,"ada_notes":"Uptown only","north_direction_label":"Uptown","south_direction_label":"Downtown"},
+    {"stop_id":"115","station_mrn":305,"complex_mrn":305,"ada":1,"ada_northbound":1,"ada_southbound":1,"ada_notes":null,"north_direction_label":"Uptown","south_direction_label":"Downtown"},
     {"stop_id":"116","station_mrn":306,"complex_mrn":306,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Uptown","south_direction_label":"Downtown"},
     {"stop_id":"117","station_mrn":307,"complex_mrn":307,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Uptown","south_direction_label":"Downtown"},
     {"stop_id":"118","station_mrn":308,"complex_mrn":308,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Uptown","south_direction_label":"Downtown"},
@@ -103,7 +105,7 @@
     {"stop_id":"219","station_mrn":432,"complex_mrn":432,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Northbound","south_direction_label":"Manhattan"},
     {"stop_id":"220","station_mrn":433,"complex_mrn":433,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Northbound","south_direction_label":"Manhattan"},
     {"stop_id":"221","station_mrn":434,"complex_mrn":434,"ada":1,"ada_northbound":1,"ada_southbound":1,"ada_notes":null,"north_direction_label":"Northbound","south_direction_label":"Manhattan"},
-    {"stop_id":"222","station_mrn":435,"complex_mrn":603,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Northbound","south_direction_label":"Manhattan"},
+    {"stop_id":"222","station_mrn":435,"complex_mrn":603,"ada":1,"ada_northbound":1,"ada_southbound":1,"ada_notes":null,"north_direction_label":"Northbound","south_direction_label":"Manhattan"},
     {"stop_id":"224","station_mrn":438,"complex_mrn":438,"ada":1,"ada_northbound":1,"ada_southbound":1,"ada_notes":null,"north_direction_label":"Uptown","south_direction_label":"Downtown"},
     {"stop_id":"225","station_mrn":439,"complex_mrn":439,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Uptown","south_direction_label":"Downtown"},
     {"stop_id":"226","station_mrn":440,"complex_mrn":440,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Uptown","south_direction_label":"Downtown"},
@@ -151,7 +153,7 @@
     {"stop_id":"412","station_mrn":387,"complex_mrn":387,"ada":1,"ada_northbound":1,"ada_southbound":1,"ada_notes":null,"north_direction_label":"Northbound","south_direction_label":"Manhattan"},
     {"stop_id":"413","station_mrn":388,"complex_mrn":388,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Northbound","south_direction_label":"Manhattan"},
     {"stop_id":"414","station_mrn":389,"complex_mrn":604,"ada":1,"ada_northbound":1,"ada_southbound":1,"ada_notes":null,"north_direction_label":"Northbound","south_direction_label":"Manhattan"},
-    {"stop_id":"415","station_mrn":390,"complex_mrn":603,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Northbound","south_direction_label":"Manhattan"},
+    {"stop_id":"415","station_mrn":390,"complex_mrn":603,"ada":1,"ada_northbound":1,"ada_southbound":1,"ada_notes":null,"north_direction_label":"Northbound","south_direction_label":"Manhattan"},
     {"stop_id":"416","station_mrn":391,"complex_mrn":391,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Northbound","south_direction_label":"Manhattan"},
     {"stop_id":"418","station_mrn":412,"complex_mrn":628,"ada":1,"ada_northbound":1,"ada_southbound":1,"ada_notes":null,"north_direction_label":"Uptown","south_direction_label":"Downtown"},
     {"stop_id":"419","station_mrn":413,"complex_mrn":413,"ada":0,"ada_northbound":0,"ada_southbound":0,"ada_notes":null,"north_direction_label":"Uptown","south_direction_label":"Downtown"},
