@@ -106,7 +106,7 @@ test("over stdio, the SDK client accepts the shared answers against their output
   // Client.callTool validates structuredContent against the outputSchema from tools/list
   // and throws when it does not match, so this is the MCP contract checked end to end.
   // None of these calls reaches MTA; the server makes a request only for the four MTA tools.
-  const transport = new StdioClientTransport({ command: process.execPath, args: ["dist/index.js"], stderr: "ignore" });
+  const transport = new StdioClientTransport({ env: { BETANYC_NOTICES: "off" }, command: process.execPath, args: ["dist/index.js"], stderr: "ignore" });
   const client = new Client({ name: "betanyc-tools-test", version: "0" });
   await client.connect(transport);
   try {

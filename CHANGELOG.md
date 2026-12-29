@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This package is not published to npm. Version numbers track the local build. See [docs/terms-compliance.md](docs/terms-compliance.md).
 
+## [0.8.0] — Unreleased
+
+Moves to BetaNYC's shared module 1.6.0.
+
+### Added
+
+- **Short notes from BetaNYC in copies run on a person's own computer** (BetaNYC/mcp-server#158), from the
+  public list [mcp-notices](https://github.com/BetaNYC/mcp-notices). Urgent notes go on every answer, errors
+  included, as a last text block. News and new-version notes show once per connection, on the first answer after
+  the list has been read, and in `about_betanyc`. `BETANYC_NOTICES` is `all` (the default), `urgent` or `off`;
+  `off` makes no request. The list is read in the background, at most once an hour. The data in an answer is
+  unchanged.
+
 ## [0.7.0] — 2026-12-25
 
 ### Fixed

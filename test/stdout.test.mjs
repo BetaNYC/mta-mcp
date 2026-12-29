@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const SERVER = fileURLToPath(new URL("../dist/index.js", import.meta.url));
 
 test("in server mode, stdout carries only JSON-RPC; startup notes go to stderr", async () => {
-  const child = spawn(process.execPath, [SERVER], { stdio: ["pipe", "pipe", "pipe"] });
+  const child = spawn(process.execPath, [SERVER], { env: { ...process.env, BETANYC_NOTICES: "off" }, stdio: ["pipe", "pipe", "pipe"] });
   let out = "";
   let err = "";
   child.stderr.on("data", (d) => (err += d));
