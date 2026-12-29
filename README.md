@@ -1,6 +1,6 @@
 # mta-mcp
 
-> ⚠️ **Alpha, v0.7.0.** This is early code. We are sharing it now to find out
+> ⚠️ **Alpha, v0.8.0.** This is early code. We are sharing it now to find out
 > what breaks. Tool names, parameters, and response shapes may change without
 > notice, so please don't build anything important on it yet.
 >
@@ -466,6 +466,32 @@ lower them. See [Responsible use](#responsible-use).
 
 ---
 
+## Notes from BetaNYC
+
+This tool can show short notes from BetaNYC.
+
+Urgent notes tell you when a data source is down, when maintenance is planned, or when there is a newer version. We recommend keeping these on. Without them, you may not know an answer is out of date.
+
+News notes are limited. They share BetaNYC events and calls to take part, like NYC Open Data Week.
+
+To turn off news, set BETANYC_NOTICES to "urgent". To turn off everything, set it to "off". The tool only downloads our list of notes. It never sends us your question.
+
+| `BETANYC_NOTICES` | What shows |
+|---|---|
+| `all` (normal) | Urgent notes on every answer. News and new-version notes once each time your AI app connects, on an early answer, and in `about_betanyc` |
+| `urgent` | The same, without news |
+| `off` | Nothing, and the list is never downloaded |
+
+In Claude Desktop, add it beside `command`:
+
+```json
+"env": { "BETANYC_NOTICES": "urgent" }
+```
+
+The list is public: [BetaNYC/mcp-notices](https://github.com/BetaNYC/mcp-notices). While in use, the server downloads [the file](https://betanyc.github.io/mcp-notices/notices.json) from GitHub at most once an hour, in the background. As with any download, GitHub sees your internet address. A note comes after the data, never inside it, and if the list cannot be read, the server keeps using the last copy it read, or shows nothing.
+
+---
+
 ## Use it without MCP: the skill
 
 If you use [Claude Code](https://claude.com/claude-code), you can skip the MCP
@@ -527,7 +553,7 @@ All six are on by default:
 6. **An identifying `User-Agent`:** `mta-mcp/<version> (+https://github.com/BetaNYC/mta-mcp)`,
    so MTA can reach us about load.
 
-The server never fetches on its own. There's no background polling, prefetch,
+The server never fetches from MTA on its own. There's no background polling, prefetch,
 warm-up fetch, or cron. It makes a request only when a tool is called.
 
 Station lookup makes no network requests, since the station list ships with

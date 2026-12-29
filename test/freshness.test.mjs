@@ -263,7 +263,7 @@ test("the startup notice goes to stderr, never stdout", async () => {
   const server = fileURLToPath(new URL("../dist/index.js", import.meta.url));
   // stdin closes at once, so the server starts, logs, and exits. No tool is
   // called, so nothing is fetched.
-  const run = spawnSync(process.execPath, [server], { input: "", encoding: "utf8", timeout: 10_000 });
+  const run = spawnSync(process.execPath, [server], { input: "", encoding: "utf8", timeout: 10_000, env: { ...process.env, BETANYC_NOTICES: "off" } });
   assert.equal(run.stdout, "");
   assert.match(run.stderr, /snapshot_check: Station list snapshot: \d{4}-\d{2}-\d{2}/);
 });
