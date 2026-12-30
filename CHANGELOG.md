@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This package is not published to npm. Version numbers track the local build. See [docs/terms-compliance.md](docs/terms-compliance.md).
 
-## [0.8.0] — Unreleased
+## [0.8.0] — 2026-12-29
 
 Moves to BetaNYC's shared module 1.8.0.
 
