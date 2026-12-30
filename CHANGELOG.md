@@ -9,7 +9,7 @@ This package is not published to npm. Version numbers track the local build. See
 
 ## [0.8.0] — Unreleased
 
-Moves to BetaNYC's shared module 1.7.0.
+Moves to BetaNYC's shared module 1.8.0.
 
 ### Changed in the answers
 
