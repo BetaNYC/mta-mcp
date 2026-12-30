@@ -25,7 +25,8 @@ test("openWorldHint is true exactly for the tools that call MTA's live feeds", (
 // dated line here saying why, and put text several tools share in the instructions.
 // Raised on purpose 2026-11-18 (issue #14): limit and offset on three list tools, with their
 // bounds in the schema. Measured 18,827 characters; the budget is that plus about 5%.
-const BUDGET_CHARS = 19_800;
+// Shared module 1.7.0 says how to get the short and the full answers (about 250 characters).
+const BUDGET_CHARS = 19_900;
 
 test("tools/list plus instructions stays within the size budget", () => {
   const size = toolListSize(TOOLS, INSTRUCTIONS);

@@ -17,7 +17,7 @@ globalThis.fetch = async (url) => {
 const DS_TEXT = readFileSync(new URL("../DATA-SOURCES.json", import.meta.url), "utf8");
 const TOOL_NAMES = TOOLS.map((t) => t.name);
 const ask = async (args = {}) => {
-  const r = await callTool("about_data", args);
+  const r = await callTool("about_data", { topic: "all", ...args });
   assert.notEqual(r.isError, true, r.content[0].text);
   return r;
 };
