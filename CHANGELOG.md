@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This package is not published to npm. Version numbers track the local build. See [docs/terms-compliance.md](docs/terms-compliance.md).
 
+## [Unreleased]
+
+### Security
+
+- Updated the MCP SDK (1.30.0 to 1.32.3) and seven packages under it, for published security
+  warnings. Only `package-lock.json` changed; the tools and their answers did not. We know of no way
+  to reach the old problems through this server. Most are in web server, sign-in or client code it
+  does not load. `fast-uri`, which reads web addresses, does load with the SDK, but only for a
+  feature this server never uses.
+- One warning stays open, in `zod` 3: a very long list with many errors in it can use up memory. No
+  tool here takes a list. The SDK does read lists in the messages an AI app sends, and SDK 1.32.3
+  limits how many errors it collects. The full fix is `zod` 4.6.6 or newer, which needs code changes.
+
 ## [0.8.0] — 2026-12-29
 
 Moves to BetaNYC's shared module 1.8.0.
