@@ -701,6 +701,14 @@ each. It makes no network request. Save a run with
 `npm run smoke` makes one GET to MTA and prints what came back. Run it by hand
 to confirm the server can still reach the feed.
 
+The website in `docs/` has its own accessibility check, with axe-core (WCAG 2.0
+and 2.1, levels A and AA) at computer and phone width. Any violation fails. Run
+it after a change to the website. It needs Node 22.12 or newer and Chrome:
+
+```bash
+npm ci --prefix scripts/a11y && node scripts/a11y/check.mjs
+```
+
 Layout:
 
 | Path | What |
@@ -724,6 +732,7 @@ Layout:
 | `scripts/update-accessibility-data.mjs` | regenerates the two data.ny.gov snapshots |
 | `data/SHA256SUMS` | the SHA-256 of each file in `data/`, checked by `npm test` |
 | `scripts/data-checksums.mjs` | rewrites `data/SHA256SUMS` (the update scripts call it); `--check` only compares |
+| `scripts/a11y/` | the website's accessibility check, with its own lockfile. The server does not use it |
 | `scripts/smoke.mjs` | the single live request |
 | `scripts/whats_changed.py` | checks `WHATS-CHANGED.md` and builds `docs/whats-changed.html`, a copy of the BetaNYC shared script. Never edit it here |
 | `WHATS-CHANGED.md` | the reader-facing record of changes, read by `whats_changed` |
