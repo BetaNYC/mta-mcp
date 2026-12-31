@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This package is not published to npm. Version numbers track the local build. See [docs/terms-compliance.md](docs/terms-compliance.md).
 
+## [Unreleased]
+
+### Security
+
+- Updated the MCP SDK (1.30.0 to 1.32.3) and seven packages under it, for published
+  security warnings. Only `package-lock.json` changed; the tools and their answers did not. The
+  warnings are about web servers, sign-in and starting other programs on Windows. This server talks
+  over stdin and stdout and does none of those. One warning stays open, in `zod` 3: it needs a
+  schema that takes a list, and no tool here takes one. The fix is a move to `zod` 4.
+
 ## [0.8.0] — 2026-12-29
 
 Moves to BetaNYC's shared module 1.8.0.
