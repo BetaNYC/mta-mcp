@@ -9,6 +9,15 @@ This package is not published to npm. Version numbers track the local build. See
 
 ## [Unreleased]
 
+### Fixed
+
+- The website failed an accessibility check in 9 places (#37). The green "Verified" labels are now
+  dark enough to read, and the code boxes that scroll sideways on a phone work from a keyboard.
+
+### Added
+
+- `scripts/a11y/check.mjs` checks every page of the website with axe-core, at 1280 and 360 px wide (#37).
+
 ### Security
 
 - Updated the MCP SDK (1.30.0 to 1.32.3) and seven packages under it, for published

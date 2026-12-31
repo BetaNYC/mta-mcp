@@ -17,7 +17,7 @@
 :root{
   --blue:#2359a8; --blue-2:#B8D6FF; --bg-blue:#EEF4FF; --bg-blue-lt:#F9FAFF;
   --body:#414141; --border:#949494; --light:#F1F1F1; --white:#fff;
-  --good:#1a7f4b; --warn:#9a5b00; --bad:#b3261e;
+  --good:#187545; --warn:#9a5b00; --bad:#b3261e;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
@@ -281,7 +281,7 @@ with the repo, so it changes only when MTA renames a station.</div>
   <div class="stack">
     <div class="col">
       <div class="col-h">The call</div>
-      <pre tabindex="0"><code>get_accessibility_outages({
+      <pre tabindex="0" role="group" aria-label="Elevator outage call"><code>get_accessibility_outages({
   "stop_id": "414",
   "route_id": "4",
   "date": "2026-09-26"
@@ -292,7 +292,7 @@ with the repo, so it changes only when MTA renames a station.</div>
       <p class="col-sub small">Elevator feed saved 2026-09-17. Station ADA and equipment
       inventory snapshots pulled 2026-09-22. Only the last of five outages is shown, and MTA's
       alternate route text is cut short.</p>
-      <pre tabindex="0"><code>{
+      <pre tabindex="0" role="group" aria-label="Elevator outage answer, trimmed"><code>{
   "date": "2026-09-26",
   "query": "161 St-Yankee Stadium",
   "stop_id": "414",
@@ -383,7 +383,7 @@ little from the one shown.</p>
   <div class="stack">
     <div class="col">
       <div class="col-h">The call</div>
-      <pre tabindex="0"><code>check_route_on_date({
+      <pre tabindex="0" role="group" aria-label="Route check call"><code>check_route_on_date({
   "route_id": "6",
   "date": "2026-09-19",
   "stop_id": "628",
@@ -394,7 +394,7 @@ little from the one shown.</p>
       <div class="col-h">What came back, trimmed</div>
       <p class="col-sub small">Alerts feed timestamped 2026-09-16, elevator feed saved
       2026-09-17, station ADA snapshot pulled 2026-09-22. Some fields are cut.</p>
-      <pre tabindex="0"><code>{
+      <pre tabindex="0" role="group" aria-label="Route check answer, trimmed"><code>{
   "route_id": "6",
   "date": "2026-09-19",
   "disrupted": false,
@@ -454,7 +454,7 @@ elevator, escalator, and ADA data, and where it falls short, are in
 
 <p>You need Node 18 or newer, and no API key.</p>
 
-<pre>git clone https://github.com/BetaNYC/mta-mcp.git
+<pre tabindex="0" role="group" aria-label="Commands to clone and build">git clone https://github.com/BetaNYC/mta-mcp.git
 cd mta-mcp
 npm install    # also builds</pre>
 
@@ -462,7 +462,7 @@ npm install    # also builds</pre>
 
 <p>For Claude Code, in a project's <code>.mcp.json</code>:</p>
 
-<pre>{
+<pre tabindex="0" role="group" aria-label="Claude Code settings">{
   "mcpServers": {
     "mta-mcp": {
       "command": "node",
@@ -474,7 +474,7 @@ npm install    # also builds</pre>
 <p>For Claude Desktop, in <code>claude_desktop_config.json</code>. Claude Desktop doesn't expand
 <code>${HOME}</code>, so use the full path to your copy:</p>
 
-<pre>{
+<pre tabindex="0" role="group" aria-label="Claude Desktop settings">{
   "mcpServers": {
     "mta-mcp": {
       "command": "node",
