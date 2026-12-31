@@ -106,6 +106,39 @@ jobs:
       - name: Build and test
         run: npm test
 
+  # The website in docs/ (#37): axe-core, WCAG 2.0 and 2.1 A and AA, every page at 1280 and 360 px.
+  # Any violation fails. axe-core and puppeteer-core have their own lockfile in scripts/a11y/, so
+  # the server gains no dependency; they drive the Chrome already on the runner. Pages open from
+  # disk with web requests blocked, so no request to MTA.
+  accessibility:
+    name: Website accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+
+      - name: Install axe-core and puppeteer-core
+        run: npm ci --prefix scripts/a11y
+
+      - name: Every page passes axe-core
+        shell: bash # with pipefail, so a failed check still fails the job through tee
+        run: node scripts/a11y/check.mjs 2>&1 | tee a11y-report.txt
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-report
+          path: a11y-report.txt
+          retention-days: 14
+          if-no-files-found: ignore
+
   # The What's changed standard (betanyc-ai-workspace
   # platform/system/whats-changed-standard.md § 10). scripts/whats_changed.py is a copy of the
   # workspace's canonical file: never edit it here. `check --base-ref` needs the base branch's
