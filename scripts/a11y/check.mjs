@@ -14,17 +14,16 @@ import puppeteer from "puppeteer-core";
 const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const DOCS = fileURLToPath(new URL("../../docs/", import.meta.url));
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
-const CHROME = [
-  process.env.CHROME_PATH,
+const CHROME = process.env.CHROME_PATH || [
   "/usr/bin/google-chrome",
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-].find((p) => p && existsSync(p));
+].find((p) => existsSync(p));
 if (!CHROME) throw new Error("no Chrome found: set CHROME_PATH");
 
-const pages = readdirSync(DOCS).filter((f) => f.endsWith(".html"));
+const pages = readdirSync(DOCS, { recursive: true }).filter((f) => f.endsWith(".html"));
 if (pages.length === 0) throw new Error(`no pages found in ${DOCS}`);
 
-const browser = await puppeteer.launch({ executablePath: CHROME, args: ["--no-sandbox"] });
+const browser = await puppeteer.launch({ executablePath: CHROME, args: process.env.CI ? ["--no-sandbox"] : [] });
 let violations = 0;
 try {
   for (const file of pages) {
@@ -33,10 +32,17 @@ try {
       await page.setViewport({ width, height: 900 });
       await page.setRequestInterception(true);
       page.on("request", (r) => (/^(file|data):/.test(r.url()) ? r.continue() : r.abort()));
+      // A page whose script or stylesheet broke can pass axe with half its content missing.
+      const broken = [];
+      page.on("pageerror", (e) => broken.push(`script error: ${e.message}`));
+      page.on("requestfailed", (r) => r.url().startsWith("file:") && broken.push(`did not load: ${r.url()}`));
       await page.goto(pathToFileURL(DOCS + file).href);
-      // Show what a reader can open: folded sections, and the demo answers that appear on scroll.
-      await page.addStyleTag({ content: ".out.hide{display:block!important}" });
-      await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+      // Show what a reader can open: folded sections, and the demos, which type out their answers.
+      await page.evaluate(() => {
+        document.querySelectorAll("details").forEach((d) => (d.open = true));
+        document.querySelectorAll("[data-replay]").forEach((b) => b.click());
+      });
+      await page.waitForFunction(() => !document.querySelector(".out.hide"));
       await page.addScriptTag({ path: AXE });
       const result = await page.evaluate(
         (tags) => window.axe.run(document, { runOnly: { type: "tag", values: tags } }),
@@ -49,11 +55,13 @@ try {
         }
       }
       violations += result.violations.reduce((sum, rule) => sum + rule.nodes.length, 0);
+      for (const b of broken) console.log(`${file} at ${width}px, FAIL: ${b}`);
+      violations += broken.length;
       await page.close();
     }
   }
 } finally {
   await browser.close();
 }
-console.log(`${pages.length} pages at 2 widths: ${violations} violation(s)`);
+console.log(`${pages.length} pages at 2 widths: ${violations} problem(s)`);
 process.exitCode = violations ? 1 : 0;
