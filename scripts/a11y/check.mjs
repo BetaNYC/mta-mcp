@@ -42,7 +42,9 @@ try {
         document.querySelectorAll("details").forEach((d) => (d.open = true));
         document.querySelectorAll("[data-replay]").forEach((b) => b.click());
       });
-      await page.waitForFunction(() => !document.querySelector(".out.hide"));
+      await page
+        .waitForFunction(() => !document.querySelector(".out.hide"), { timeout: 15000 })
+        .catch((e) => broken.push(`the demos did not finish: ${e.message}`));
       await page.addScriptTag({ path: AXE });
       const result = await page.evaluate(
         (tags) => window.axe.run(document, { runOnly: { type: "tag", values: tags } }),

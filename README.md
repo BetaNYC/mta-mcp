@@ -701,9 +701,9 @@ each. It makes no network request. Save a run with
 `npm run smoke` makes one GET to MTA and prints what came back. Run it by hand
 to confirm the server can still reach the feed.
 
-The website in `docs/` has its own accessibility check, with axe-core (WCAG 2.0
-and 2.1, levels A and AA) at computer and phone width. Any violation fails. Run
-it after a change to the website. It needs Node 22.12 or newer and Chrome:
+CI also checks the website in `docs/` for accessibility, with axe-core (WCAG 2.0
+and 2.1, levels A and AA) at computer and phone width. Any violation fails. To
+run it yourself you need Node 22.12 or newer and Chrome:
 
 ```bash
 npm ci --prefix scripts/a11y && node scripts/a11y/check.mjs

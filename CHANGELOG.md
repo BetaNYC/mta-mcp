@@ -16,7 +16,7 @@ This package is not published to npm. Version numbers track the local build. See
 
 ### Added
 
-- `scripts/a11y/check.mjs` checks every page of the website with axe-core, at 1280 and 360 px wide (#37).
+- CI checks every page of the website with axe-core, at 1280 and 360 px wide (#37).
 
 ### Security
 
